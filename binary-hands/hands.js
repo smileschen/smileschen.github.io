@@ -30,8 +30,17 @@ function el(tag, attrs, parent) {
   return node;
 }
 
+function toggleBit(weight) {
+  const wasOn = (value & weight) !== 0;
+  stop();
+  value ^= weight;
+  document.querySelectorAll('[data-example]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  render(wasOn ? -1 : 1);
+}
+
 function buildHand(container, side) {
-  const svg = el('svg', { viewBox: '0 0 200 280', class: 'hand-svg', 'aria-hidden': 'true', focusable: 'false' }, container);
+  const handName = side === 'right' ? 'Right' : 'Left';
+  const svg = el('svg', { viewBox: '0 0 200 280', class: 'hand-svg', focusable: 'false' }, container);
   // Palm and wrist, drawn first so fingers sit on top.
   el('path', { class: 'palm', d: 'M45 278 L45 178 Q45 138 82 136 L122 136 Q159 138 159 178 L159 278' }, svg);
   el('path', { class: 'crease', d: 'M58 185 Q100 205 146 182' }, svg);
@@ -48,6 +57,18 @@ function buildHand(container, side) {
     el('path', { class: 'crease', d: `M${-w * 0.55} ${top * 0.55} Q0 ${top * 0.55 + 5} ${w * 0.55} ${top * 0.55}` }, motion);
     outer.dataset.up = 'false';
     outer.dataset.finger = def.name;
+    const weight = FINGERS.find((f) => f.hand === handName && f.name === def.name).value;
+    outer.dataset.value = String(weight);
+    outer.setAttribute('role', 'button');
+    outer.setAttribute('tabindex', '0');
+    outer.setAttribute('aria-pressed', 'false');
+    outer.addEventListener('click', () => toggleBit(weight));
+    outer.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleBit(weight);
+      }
+    });
     outer.style.setProperty('--up', `${def.up}deg`);
     outer.style.setProperty('--down', `${def.down}deg`);
     outer.classList.add('finger');
@@ -62,16 +83,20 @@ const hands = { Left: buildHand(leftHandEl, 'left'), Right: buildHand(rightHandE
 
 const register = document.getElementById('register');
 const weights = FINGERS.map((f) => f.value);
+const wheelButtons = [];
 const wheels = weights.map((weight) => {
   const wrap = document.createElement('div');
   wrap.className = 'wheel-wrap';
-  const wheel = document.createElement('div');
+  const wheel = document.createElement('button');
+  wheel.type = 'button';
   wheel.className = 'wheel';
-  wheel.setAttribute('aria-hidden', 'true');
+  wheel.setAttribute('aria-pressed', 'false');
   const digit = document.createElement('span');
   digit.className = 'wheel-digit';
   digit.textContent = '0';
   wheel.appendChild(digit);
+  wheel.addEventListener('click', () => toggleBit(weight));
+  wheelButtons.push(wheel);
   const label = document.createElement('span');
   label.className = 'bit-weight';
   label.textContent = weight;
@@ -131,10 +156,16 @@ function render(direction = 0) {
   const bits = value.toString(2).padStart(10, '0');
   for (let i = 0; i < 10; i += 1) {
     if (bits[i] !== displayed[i]) setDigit(wheels[i], bits[i], direction);
+    wheelButtons[i].setAttribute('aria-pressed', String(bits[i] === '1'));
+    wheelButtons[i].setAttribute('aria-label', `Binary digit for ${weights[i]}, currently ${bits[i]}. Activate to turn ${bits[i] === '1' ? 'off' : 'on'}.`);
   }
   displayed = bits;
   for (const finger of FINGERS) {
-    hands[finger.hand][finger.name].dataset.up = String((value & finger.value) !== 0);
+    const node = hands[finger.hand][finger.name];
+    const on = (value & finger.value) !== 0;
+    node.dataset.up = String(on);
+    node.setAttribute('aria-pressed', String(on));
+    node.setAttribute('aria-label', `${finger.hand} ${finger.name}, value ${finger.value}, ${on ? 'on' : 'off'}. Activate to turn ${on ? 'off' : 'on'}.`);
   }
   const raised = FINGERS.filter((f) => (value & f.value) !== 0).map((f) => f.value);
   sumEl.textContent = raised.length ? raised.join(' + ') : '0';

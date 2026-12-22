@@ -29,6 +29,10 @@
 .hand-svg { display: block; width: 100%; height: auto; color: var(--ink); }
 .hand-caption { text-align: center; color: var(--muted); font-size: .88rem; font-weight: 620; margin-top: 6px; }
 .finger-motion { transition: transform 320ms ease; }
+.finger { cursor: pointer; }
+.finger:hover path, .finger:focus-visible path { stroke: var(--teal); stroke-width: 4.2; }
+.finger:focus { outline: none; }
+.finger:focus-visible { filter: drop-shadow(0 0 3px var(--teal)); }
 .finger[data-up="true"] .finger-motion { transform: rotate(var(--up)); }
 .finger[data-up="false"] .finger-motion { transform: rotate(var(--down)) scaleY(0.52); }
 .finger path, .hand-svg .palm, .hand-svg .crease { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
@@ -38,7 +42,10 @@
 @media (prefers-color-scheme: dark) { .hand-svg .palm { fill: #252729; } }
 .count-register { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(4px, .7vw, 10px); padding: 18px clamp(18px, 3vw, 36px) 10px; }
 .wheel-wrap { min-width: 0; }
-.wheel { position: relative; height: clamp(58px, 6vw, 82px); border: 1px solid #c8d5d2; border-radius: 8px; background: #f4f7f5; overflow: hidden; display: grid; align-items: center; }
+.wheel { position: relative; height: clamp(58px, 6vw, 82px); border: 1px solid #c8d5d2; border-radius: 8px; background: #f4f7f5; overflow: hidden; display: grid; align-items: center; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.wheel:hover { border-color: var(--teal); }
+.wheel:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.wheel[aria-pressed="true"] { border-color: var(--teal); }
 .wheel-digit, .old-digit { line-height: 1.1; text-align: center; width: 100%; font: 540 clamp(1.7rem, 3.2vw, 2.8rem)/1.1 var(--mono); }
 .old-digit { position: absolute; inset: 0; }
 .bit-weight { display: block; text-align: center; margin-top: 6px; color: var(--muted); font: .78rem/1.45 var(--mono); }

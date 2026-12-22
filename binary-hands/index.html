@@ -9,8 +9,8 @@
   <meta name="description" content="Count from 0 to 1023 with your hands: each raised finger or thumb is a binary place, from 1 on the right thumb to 512 on the left thumb.">
   <title>Counting in binary with your hands</title>
   <link rel="stylesheet" href="../floating-point/styles.css?v=2">
-  <link rel="stylesheet" href="./hands.css?v=1">
-  <script type="module" src="./hands.js"></script>
+  <link rel="stylesheet" href="./hands.css?v=2">
+  <script type="module" src="./hands.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#hands">Skip to hands</a>
@@ -43,7 +43,7 @@
         </div>
       </div>
       <div id="register" class="count-register" role="group" aria-label="Binary odometer, most significant bit first"></div>
-      <p class="register-caption">The binary odometer below the hands is most-significant bit first, 512 to 1. Press Play to count from 0 to 1023, or step by hand.</p>
+      <p class="register-caption">The binary odometer below the hands is most-significant bit first, 512 to 1. Press Play to count from 0 to 1023, or step by hand — or click a finger or a binary digit to turn that place on or off.</p>
       <div class="playback-bar">
         <button type="button" id="play" class="play" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="play-glyph" d="M5 3.5 14 9l-9 5.5Z"/><path class="pause-glyph" d="M4 4h3.6v10H4zm6.4 0H14v10h-3.6z"/></svg><span id="play-text">Play</span></button>
         <div class="step-buttons" role="group" aria-label="Manual counting">
