@@ -15,6 +15,7 @@ Here are a couple vibe-coded streamlit apps illustrating statistical concepts.
 # Binary and floating-point numbers
 
 - [Count in binary and hexadecimal](https://smileschen.github.io/binary-counter/) with an odometer that also shows fractional places.
+- [Count in binary with your hands](https://smileschen.github.io/binary-hands/) from 0 to 1023, one finger or thumb per binary place.
 - [Explore a miniature floating-point system](https://smileschen.github.io/floating-point/) by editing its bits and rounding real numbers on a number line.
 
 # Random number generation

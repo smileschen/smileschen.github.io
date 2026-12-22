@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1f2124">
+  <meta name="description" content="Count from 0 to 1023 with your hands: each raised finger or thumb is a binary place, from 1 on the right thumb to 512 on the left thumb.">
+  <title>Counting in binary with your hands</title>
+  <link rel="stylesheet" href="../floating-point/styles.css?v=2">
+  <link rel="stylesheet" href="./hands.css?v=1">
+  <script type="module" src="./hands.js"></script>
+</head>
+<body>
+  <a class="skip" href="#hands">Skip to hands</a>
+  <header class="masthead">
+    <div class="shell mast-inner">
+      <div class="brand">
+        <svg viewBox="0 0 34 34" width="32" height="32" aria-hidden="true"><rect width="34" height="34" rx="7" fill="#174d4b"/><path d="M7 23 13 12v11l7-13v13l7-13" fill="none" stroke="#c7f7de" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.9"/></svg>
+        <strong>Stats demos</strong>
+      </div>
+      <nav aria-label="Related explorer"><a href="../binary-counter/">Binary and hexadecimal counter</a></nav>
+    </div>
+  </header>
+  <main class="shell">
+    <header class="intro">
+      <p class="subject">Computer arithmetic</p>
+      <h1>Counting in binary with your hands</h1>
+      <p class="lede">Two balled fists are zero. Each raised finger or thumb is one binary place — 1 on the right thumb up to 512 on the left thumb — and the hands read 512 to 1 from left to right. All ten out is 1023.</p>
+    </header>
+    <noscript><p>Enable JavaScript to use the counter.</p></noscript>
+    <section class="hand-panel" id="hands" aria-labelledby="hands-title">
+      <h2 id="hands-title" class="sr-only">Hands counter</h2>
+      <div class="hands">
+        <div class="hand">
+          <div id="left-hand"></div>
+          <p class="hand-caption">Left hand</p>
+        </div>
+        <div class="hand">
+          <div id="right-hand"></div>
+          <p class="hand-caption">Right hand</p>
+        </div>
+      </div>
+      <div id="register" class="count-register" role="group" aria-label="Binary odometer, most significant bit first"></div>
+      <p class="register-caption">The binary odometer below the hands is most-significant bit first, 512 to 1. Press Play to count from 0 to 1023, or step by hand.</p>
+      <div class="playback-bar">
+        <button type="button" id="play" class="play" aria-pressed="false"><svg viewBox="0 0 18 18" aria-hidden="true"><path class="play-glyph" d="M5 3.5 14 9l-9 5.5Z"/><path class="pause-glyph" d="M4 4h3.6v10H4zm6.4 0H14v10h-3.6z"/></svg><span id="play-text">Play</span></button>
+        <div class="step-buttons" role="group" aria-label="Manual counting">
+          <button type="button" id="prev" aria-label="Step backward"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 4v10M13 4l-7.5 5 7.5 5Z"/></svg>Back</button>
+          <button type="button" id="next" aria-label="Step forward"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M13.5 4v10M5 4l7.5 5L5 14Z"/></svg>Step</button>
+        </div>
+        <label class="speed"><span class="sr-only">Counting speed</span><select id="speed"><option value="1600">0.5×</option><option value="800" selected>1×</option><option value="400">2×</option><option value="200">4×</option></select></label>
+        <button type="button" class="reset" id="zero" aria-label="Reset count to zero"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.1 7.5A6 6 0 1 1 4 12.4M3 3.3v4.4h4.4"/></svg>Zero</button>
+      </div>
+      <div class="calculation" aria-labelledby="sum-title">
+        <div class="sum-block"><h3 id="sum-title">Place-value sum</h3><div class="sum-formula" id="sum">0</div></div>
+        <span class="equals" aria-hidden="true">=</span>
+        <div class="total-block"><h3>Decimal value</h3><span id="decimal">0</span></div>
+      </div>
+    </section>
+    <section class="examples-panel" aria-labelledby="examples-title">
+      <h2 id="examples-title">Try these numbers</h2>
+      <p>Jump straight to a number and see which fingers go up. 19, for example, is pinky, index, and thumb on the right hand.</p>
+      <div class="example-grid">
+        <button type="button" data-example="1" aria-pressed="false"><strong>1</strong><span>Right thumb</span></button>
+        <button type="button" data-example="3" aria-pressed="false"><strong>3</strong><span>Right thumb + index</span></button>
+        <button type="button" data-example="7" aria-pressed="false"><strong>7</strong><span>Right thumb, index, middle</span></button>
+        <button type="button" data-example="31" aria-pressed="false"><strong>31</strong><span>Whole right hand</span></button>
+        <button type="button" data-example="42" aria-pressed="false"><strong>42</strong><span>32 + 8 + 2</span></button>
+        <button type="button" data-example="255" aria-pressed="false"><strong>255</strong><span>Right hand + left pinky, ring, middle</span></button>
+        <button type="button" data-example="511" aria-pressed="false"><strong>511</strong><span>All but the left thumb</span></button>
+        <button type="button" data-example="1023" aria-pressed="false"><strong>1023</strong><span>All ten out</span></button>
+      </div>
+    </section>
+    <section class="key-panel" aria-labelledby="key-title">
+      <h2 id="key-title">Finger values</h2>
+      <p>Listed left to right as the hands appear on screen, so the places run from 512 down to 1. The thumbs point outward and the pinkies face each other.</p>
+      <table>
+        <caption class="sr-only">Place value of each finger and thumb</caption>
+        <thead><tr><th scope="col">Hand</th><th scope="col">Finger</th><th scope="col">Value</th></tr></thead>
+        <tbody>
+          <tr><td>Left</td><td>Thumb</td><td class="value">512</td></tr>
+          <tr><td>Left</td><td>Index</td><td class="value">256</td></tr>
+          <tr><td>Left</td><td>Middle</td><td class="value">128</td></tr>
+          <tr><td>Left</td><td>Ring</td><td class="value">64</td></tr>
+          <tr><td>Left</td><td>Pinky</td><td class="value">32</td></tr>
+          <tr><td>Right</td><td>Pinky</td><td class="value">16</td></tr>
+          <tr><td>Right</td><td>Ring</td><td class="value">8</td></tr>
+          <tr><td>Right</td><td>Middle</td><td class="value">4</td></tr>
+          <tr><td>Right</td><td>Index</td><td class="value">2</td></tr>
+          <tr><td>Right</td><td>Thumb</td><td class="value">1</td></tr>
+        </tbody>
+      </table>
+    </section>
+    <div class="sr-only" id="announcement" role="status" aria-atomic="true"></div>
+  </main>
+  <footer class="shell">
+    <a href="https://smileschen.github.io/">Back to smileschen.github.io</a>
+    <a href="../binary-counter/">Binary and hexadecimal counter</a>
+  </footer>
+  <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e251c81079eb47098b5eaf0c0209403a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
