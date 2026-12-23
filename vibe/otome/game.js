@@ -38,6 +38,7 @@ let saves = loadJSON(LS.saves, {});
 const state = {
   screen: 'hub',
   route: null, chapter: 0, queue: [], cursor: 0, trust: 0,
+  hearts: { adrian: 0, caelen: 0, lucan: 0, nox: 0 },
   typing: false, typeTimer: null, fullText: '', onTypeDone: null,
   awaitingChoice: false, bgKey: null,
 };
@@ -162,6 +163,39 @@ function addTrust(p) {
   }
 }
 
+// ---------- hearts (Chapter 1 affinity — the most hearts chooses your route) ----------
+const HEART_ORDER = ['adrian', 'caelen', 'lucan'];
+function resetHearts() { state.hearts = { adrian: 0, caelen: 0, lucan: 0, nox: 0 }; }
+function addHearts(ch, n) {
+  if (!ch || !n || state.hearts[ch] === undefined) return;
+  state.hearts[ch] = Math.max(0, state.hearts[ch] + n);
+  updateHeartsMeter();
+  if (n > 0) {
+    Sound.play('heart');
+    const chip = document.querySelector('.heart-chip[data-char="' + ch + '"]');
+    if (chip) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); }
+  }
+}
+function updateHeartsMeter() {
+  const m = $('hearts-meter');
+  if (!m) return;
+  const show = state.chapter === 1 && state.screen === 'play';
+  m.classList.toggle('hidden', !show);
+  if (!show) { m.innerHTML = ''; return; }
+  const chars = HEART_ORDER.slice();
+  if (mainRoutesCleared()) chars.push('nox');
+  m.innerHTML = chars.map((ch) => {
+    const c = CAST[ch];
+    return '<span class="heart-chip" data-char="' + ch + '" title="' + c.name + '">' +
+      '<span class="heart-chip-face">' + c.emoji + '</span>' +
+      '<span class="heart-chip-num">❤️' + (state.hearts[ch] || 0) + '</span></span>';
+  }).join('');
+}
+function buildChapter1() {
+  // Beats marked secret:true (the Demon Lord) appear only once all three main routes are cleared.
+  return STORY.chapter1.filter((b) => !b.secret || mainRoutesCleared());
+}
+
 // ---------- beat rendering ----------
 function renderBeat() {
   const beat = state.queue[state.cursor];
@@ -207,6 +241,7 @@ function chooseOption(opt) {
   $('choices').innerHTML = '';
   $('choices').classList.add('hidden');
   state.awaitingChoice = false;
+  if (opt.hearts) Object.keys(opt.hearts).forEach((ch) => addHearts(ch, opt.hearts[ch]));
   if (opt.setRoute) { startRoute(opt.setRoute); return; }
   if (opt.points) addTrust(opt.points);
   if (opt.reply && opt.reply.length) state.queue.splice(state.cursor + 1, 0, ...opt.reply);
@@ -217,11 +252,12 @@ function chooseOption(opt) {
 // ---------- run / chapter flow ----------
 function startNewRun() {
   state.route = null; state.chapter = 1; state.trust = 0;
-  state.queue = STORY.chapter1.slice(); state.cursor = 0;
+  resetHearts();
+  state.queue = buildChapter1(); state.cursor = 0;
   state.bgKey = null;
   showScreen('play');
   setBg('void');
-  updateRouteTag(); updateTrustMeter();
+  updateRouteTag(); updateTrustMeter(); updateHeartsMeter();
   toast('Chapter 1 — ' + CHAPTER_TITLES[1]);
   renderBeat();
 }
@@ -232,7 +268,7 @@ function startRoute(id) {
   state.route = id; state.chapter = 2; state.trust = 0;
   state.queue = r.chapters[2].slice(); state.cursor = 0;
   showScreen('play');
-  updateRouteTag(); updateTrustMeter();
+  updateRouteTag(); updateTrustMeter(); updateHeartsMeter();
   Sound.play('page');
   toast('Chapter 2 — ' + CHAPTER_TITLES[id][2]);
   autosave();
@@ -240,7 +276,7 @@ function startRoute(id) {
 }
 
 function endChapter() {
-  if (state.chapter === 1) { goHub(); return; }
+  if (state.chapter === 1) { decideChapter1Route(); return; }
   if (state.chapter === 2) {
     const r = STORY.routes[state.route];
     state.chapter = 3;
@@ -253,6 +289,34 @@ function endChapter() {
     return;
   }
   if (state.chapter === 3) computeEnding();
+}
+
+// ---------- Chapter 1 ends: the heart with the most hearts chooses the route ----------
+function decideChapter1Route() {
+  const cand = [
+    { ch: 'adrian', route: 'prince' },
+    { ch: 'caelen', route: 'knight' },
+    { ch: 'lucan',  route: 'mage' },
+  ];
+  if (mainRoutesCleared()) cand.push({ ch: 'nox', route: 'demonlord' });
+  let max = 0;
+  cand.forEach((c) => { max = Math.max(max, state.hearts[c.ch] || 0); });
+  const tied = cand.filter((c) => (state.hearts[c.ch] || 0) === max);
+  if (tied.length === 1) { startRoute(tied[0].route); return; }
+  showHeartTie(tied);
+}
+const ROUTE_PICK_LABEL = {
+  prince:    '👑 Prince Adrian — duty, ballrooms, and a gilded cage.',
+  knight:    '🛡️ Sir Caelen — oaths, steel, and quiet devotion.',
+  mage:      '📿 Brother Lucan — forbidden knowledge and the Demon Lord.',
+  demonlord: '🖤 …the one no one warns you about. The Demon Lord.',
+};
+function showHeartTie(tied) {
+  const opts = tied.map((c) => ({ text: ROUTE_PICK_LABEL[c.route], setRoute: c.route }));
+  state.queue = [{ bg: state.bgKey, prompt: '💘 Your heart is torn — more than one path is calling you. Who leads?', choice: opts }];
+  state.cursor = 0;
+  updateHeartsMeter();
+  renderBeat();
 }
 
 function computeEnding() {
@@ -306,11 +370,13 @@ function showEnding(ending, good) {
 
 function goHub() {
   state.route = null; state.chapter = 0; state.queue = []; state.cursor = 0; state.trust = 0;
+  resetHearts();
   state.awaitingChoice = false;
   clearInterval(state.typeTimer); state.typing = false;
   $('choices').innerHTML = ''; $('choices').classList.add('hidden');
   hidePortrait();
   showScreen('hub');
+  updateHeartsMeter();
   renderHub();
 }
 
@@ -319,6 +385,7 @@ function snapshot() {
   return {
     route: state.route, chapter: state.chapter,
     queue: state.queue, cursor: state.cursor, trust: state.trust,
+    hearts: Object.assign({}, state.hearts),
     bg: state.bgKey, savedAt: Date.now(),
   };
 }
@@ -377,11 +444,12 @@ function loadFromSnapshot(s) {
   state.route = s.route; state.chapter = s.chapter;
   state.queue = s.queue || []; state.cursor = s.cursor || 0;
   state.trust = s.trust || 0;
+  state.hearts = s.hearts ? Object.assign({}, s.hearts) : { adrian: 0, caelen: 0, lucan: 0, nox: 0 };
   state.bgKey = null;
   if (s.bg) setBg(s.bg);
   closeAllModals(); closeQuick();
   showScreen('play');
-  updateRouteTag(); updateTrustMeter();
+  updateRouteTag(); updateTrustMeter(); updateHeartsMeter();
   Sound.play('page');
   renderBeat();
 }

@@ -5,7 +5,7 @@
    This file is ONLY the story. The engine (game.js) reads it.
    - CAST: every character (name, emoji "portrait", color)
    - GIFTS: what each love interest gives you on a GOOD ending
-   - STORY.chapter1: the shared intro + route pick
+   - STORY.chapter1: meet the whole cast — your hearts choose your route
    - STORY.routes: each route's Chapter 2 & 3, plus endings
 
    Beat types:
@@ -13,8 +13,11 @@
      {bg, who, face, text}      -> dialogue (who = a CAST key)
      {bg, prompt, choice:[...]} -> a choice point
    A choice option:
-     {text, points, reply:[beats]}         -> normal choice
-     {text, setRoute:'prince'}             -> jumps to that route
+     {text, hearts:{adrian:1}, reply:[beats]} -> Chapter 1: earn hearts (most hearts = your route)
+     {text, points, reply:[beats]}         -> route chapters: trust (good/bad ending)
+     {text, setRoute:'prince'}             -> jumps to that route (the tie-break uses this)
+   A beat flag:
+     secret:true -> shown only once all three main routes are cleared (the Demon Lord)
    `{name}` in any text is replaced with the player's name.
    ============================================================ */
 
@@ -42,38 +45,98 @@ const GIFTS = {
 
 const STORY = {
 
-  // ================= CHAPTER 1 — shared intro + route pick =================
+  // ================= CHAPTER 1 — meet the whole cast; your hearts choose your route =================
   chapter1: [
+    // --- opening: first day at Valois ---
     { bg: 'academy', text: `The Royal Academy of Valois — marble halls, stained glass, and a thousand whispering heirs. Today is your first day, {name}.` },
     { bg: 'academy', text: `You earned your place on a scholarship — a commoner's name among noble bloodlines. Every eye in the courtyard measures you. You keep your chin up and your eyes forward.` },
-    { bg: 'academy', text: `The entrance ceremony is about to begin. You smooth your scholarship robes, square your shoulders, and walk into the great hall like you were born to these halls.` },
+
+    // --- Pip: your anchor — a merchant's daughter, between commoner and noble ---
     { bg: 'academy', who: 'pip', face: '😱', text: `"{name}! There you are! I've been searching the whole campus for you! …The entrance ceremony is starting — come on!"` },
-    { bg: 'academy', text: `Pip — your best friend since the scholarship exams, a commoner with more energy than sense. Around you, the court of Valois: Lady Cordelia Ashford, the heiress everyone fawns on; her fiancé, Prince Adrian; and her brother, Sir Caelen, who watches you like a riddle.` },
-    { bg: 'academy', text: `And beyond them all, the reason the kingdom holds its breath: the Demon Lord, stirring in the north. The elders whisper his curse can be broken. Today your story at Valois begins — and whichever heart you choose, it will not be a quiet year.` },
+    { bg: 'academy', text: `Pip — your best friend since the scholarship exams. Her family's merchant house supplies half the academy's candles and twice its gossip; she grew up counting coin at noble dinner tables and slipping between commoner streets like a second language. She belongs fully to neither world — which is exactly why she belongs to both.` },
+
+    // --- the ceremony: meet Prince Adrian ---
+    { bg: 'academy', text: `The entrance ceremony fills the great hall. On the dais stands Prince Adrian — the crown's golden boy — halfway through a speech about duty. Then his eyes find you in the crowd: the scholarship girl. Something in them is less "royal proclamation" and more "relief."` },
+    { bg: 'academy', who: 'adrian', face: '🙂', text: `"Alone, already? On your first day." (He murmurs it, just for you, over the ceremony.) "Good. The ones who wander in looking lost are the ones who surprise people."` },
     {
       bg: 'academy',
-      prompt: `✨ First impressions. The court of Valois is watching — how do you face them?`,
+      prompt: `👑 Prince Adrian speaks to you — quietly, like you're the only person in the hall. How do you answer?`,
       choice: [
-        { text: `Walk in like you belong — chin up, like the scholarship is a crown.`, points: 1,
-          reply: [ { bg: 'academy', who: 'pip', face: '😮', text: `"{name}! Okay, you're terrifying. I love it."` } ] },
-        { text: `Stick close to Pip. Loyalty before first impressions.`, points: 1,
-          reply: [ { bg: 'academy', who: 'pip', face: '😊', text: `"Team Us against the whole academy — that's the spirit!"` } ] },
-        { text: `Keep your head down. You didn't come here to be watched.`, points: 0,
-          reply: [ { bg: 'academy', text: `You keep to the margins. The hall forgets you exist — and that was the point.` } ] },
+        { text: `"Kind office — or are you just bored, Your Highness?" (tease him, gently.)`, hearts: { adrian: 2 },
+          reply: [ { bg: 'academy', who: 'adrian', face: '😮', text: `He blinks — then laughs, low and surprised, and the whole dais seems to brighten. "Bored. Obviously. …Don't let it go to your head."` } ] },
+        { text: `"I'm not lost. I'm exactly where I belong."`, hearts: { adrian: 1 },
+          reply: [ { bg: 'academy', who: 'adrian', face: '🙂', text: `"Good," he says — and he means it. "Try to keep it that way."` } ] },
+        { text: `Stiffen, and give him a perfect, proper curtsy.`, hearts: { adrian: -1 },
+          reply: [ { bg: 'academy', text: `He waits you out, amused, until you flutter away. Something small in the moment closes like a book.` } ] },
       ],
     },
-    { bg: 'gate', text: `The ceremony ends and the academy gates open behind you. The real education begins now — the lessons, the rivalries, the ballrooms… and the question no one at Valois says aloud.` },
-    { bg: 'gate', text: `…and somewhere in the shadows, a feeling you can't name. As if fate itself is watching you choose.` },
+
+    // --- the training yards: meet Sir Caelen ---
+    { bg: 'training', text: `After the ceremony, the training yards are open to anyone with courage. A silver-haired knight is sparring — precise, controlled, devastating. Sir Caelen Ashford hasn't looked up once. He doesn't need to.` },
+    { bg: 'training', who: 'caelen', face: '😐', text: `"Staring is free," he says finally, settling into his stance. "Doing is not." (A beat. Those eyes finally find yours.) "…Well. Are you going to watch, or are you going to learn something?"` },
     {
-      bg: 'gate',
-      prompt: `💘 Which heart will you follow? (This chooses your route.)`,
+      bg: 'training',
+      prompt: `🛡️ Sir Caelen offers you exactly one opening. What do you do?`,
       choice: [
-        { text: `👑 Prince Adrian — duty, ballrooms, and a gilded cage.`, setRoute: 'prince' },
-        { text: `🛡️ Sir Caelen — oaths, steel, and quiet devotion.`, setRoute: 'knight' },
-        { text: `📿 Brother Lucan — forbidden knowledge and the Demon Lord.`, setRoute: 'mage' },
-        { text: `🖤 …the one no one warns you about. The Demon Lord.`, setRoute: 'demonlord', requiresCleared: true },
+        { text: `Step onto the practice strip. "Teach me."`, hearts: { caelen: 2 },
+          reply: [ { bg: 'training', who: 'caelen', face: '😳', text: `He actually hesitates — then circles to face you, careful for the first time all day. "…Don't regret it."` } ] },
+        { text: `Watch smart — his footing, his tells, the rhythm underneath the steel.`, hearts: { caelen: 1 },
+          reply: [ { bg: 'training', text: `He wins the bout. But his eyes find yours in the crowd before anyone else's — noticing that you noticed.` } ] },
+        { text: `Leave. Knights and girls like you have nothing to discuss.`, hearts: { caelen: -1 },
+          reply: [ { bg: 'training', text: `He returns to the drill without a word. The yard feels colder for having been in it.` } ] },
       ],
     },
+
+    // --- the tower library: meet Brother Lucan ---
+    { bg: 'library', text: `You escape the crowds in the tower library. The moment you step between the shelves, a voice answers a question you never asked.` },
+    { bg: 'library', who: 'lucan', face: '🤔', text: `"You flinch," Brother Lucan says, not looking up from his text. "Not at the books — at the prophecies you've never heard. …Come here, scholarship girl. Let's see what the stars are so interested in."` },
+    {
+      bg: 'library',
+      prompt: `📿 Brother Lucan sees too much. What do you do?`,
+      choice: [
+        { text: `"What do you see?" — sit with him and let him read you.`, hearts: { lucan: 2 },
+          reply: [ { bg: 'library', who: 'lucan', face: '😊', text: `"Hmm." He turns a page you didn't see him reach for. "There. Now there are two variables instead of one."` } ] },
+        { text: `"I don't believe in prophecies." (You sit down anyway.)`, hearts: { lucan: 1 },
+          reply: [ { bg: 'library', text: `"No," he agrees quietly. "You don't. Yet." The corner of his mouth rises. "Sit."` } ] },
+        { text: `Close the book on his face and walk out.`, hearts: { lucan: -1 },
+          reply: [ { bg: 'library', text: `He doesn't argue. He doesn't have to — you can feel the prophecy follow you out like a draft under a door.` } ] },
+      ],
+    },
+
+    // --- the corridor: meet Cordelia (the rival) ---
+    { bg: 'academy', who: 'cordelia', face: '😏', text: `"Well." Lady Cordelia Ashford blocks the corridor like she owns it — and between these halls, she basically does. "You're the scholarship girl. The one everyone's whispering about." (She looks you over, unhurried.) "I'm Cordelia. Try not to make this difficult."` },
+    {
+      bg: 'academy',
+      prompt: `🥀 The most popular girl at Valois has just marked you. How do you meet her?`,
+      choice: [
+        { text: `"I'm not trying to be difficult. I'm just not trying to be impressed."`,
+          reply: [ { bg: 'academy', who: 'cordelia', face: '😲', text: `For one second the mask slips — surprise, then something like respect, then the mask again. "…Hmph. Cute."` } ] },
+        { text: `Curtsy perfectly. Give her nothing she can use.`,
+          reply: [ { bg: 'academy', text: `She studies you a long moment. "Good. Manners are the one thing you can't fake." She doesn't thank you. She doesn't have to.` } ] },
+        { text: `Apologize for "taking up space."`,
+          reply: [ { bg: 'academy', who: 'cordelia', face: '😈', text: `"Wise girl," she purrs. "Remember your place."` } ] },
+      ],
+    },
+
+    // --- [SECRET] the Demon Lord — appears only once all three gifts are earned ---
+    { bg: 'void', secret: true, text: `And then the shadows between the shelves deepen. The air goes cold and still, like the whole library is holding its breath. No one else notices. You do.` },
+    { bg: 'void', secret: true, who: 'nox', face: '😌', text: `"Three keys, and a fourth door," a voice says from everywhere and nowhere. "They told me to wait my turn. I find I'd rather be rude." (A shape resolves — dark as a wound, patient as stone.) "Hello, little star. I am Nox. And I have been waiting a very long time to meet you."` },
+    {
+      bg: 'void', secret: true,
+      prompt: `🖤 The Demon Lord knows your name. What do you say?`,
+      choice: [
+        { text: `"You've waited a long time. Sit — tell me your story."`, hearts: { nox: 2 },
+          reply: [ { bg: 'void', who: 'nox', face: '😮', text: `"…No one has ever offered me a seat." The darkness around him eases, just slightly. "A thousand years — and you are my first guest."` } ] },
+        { text: `"Why me? Of all the doors, why did it have to be me?"`, hearts: { nox: 1 },
+          reply: [ { bg: 'void', who: 'nox', face: '🙂', text: `"Because you are the only one who never asked what I was," he says. "Before I was a monster. Remember that."` } ] },
+        { text: `Run.`, hearts: { nox: -1 },
+          reply: [ { bg: 'void', text: `You run. But the library is longer going out than coming in, and his patient voice finds you anyway: "…Runners are my favorite kind of story."` } ] },
+      ],
+    },
+
+    // --- closing: the heart decides ---
+    { bg: 'academy', text: `The day ends the way all first days do — aching, strange, full of faces you won't forget. As the lanterns gutter out over Valois, you feel it: the moment everything has been leaning toward.` },
+    { bg: 'academy', text: `Your heart has been counting all day, {name}. And tonight, at the end of the day… it decides.` },
   ],
 
   // ================= ROUTE: PRINCE ADRIAN =================
@@ -283,7 +346,7 @@ const STORY = {
                 reply: [ { bg: 'demonrealm', who: 'nox', face: '😮', text: `"…Wrong." The word echoes like it's never been said to him before.` } ] },
               { text: `Fall to your knees and beg for mercy.`, points: -2,
                 reply: [ { bg: 'demonrealm', who: 'nox', face: '😔', text: `"Please. They all beg. It is… tiresome."` } ] },
-              { text: `Ask him about the "true route" — the ending no one talks about.`, points: 1,
+              { text: `Ask him about what really happened to him — the ending no one talks about.`, points: 1,
                 reply: [ { bg: 'demonrealm', who: 'nox', face: '🤔', text: `"…So you've heard the forbidden ending. Sit. There is much they never told you."` } ] },
             ],
           },

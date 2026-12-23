@@ -212,6 +212,29 @@ body {
   100% { opacity: 0; transform: translateY(-14px); }
 }
 
+/* hearts meter (Chapter 1 — the heart with the most chooses your route) */
+.hearts-meter {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(18,12,38,0.72);
+  border: 1px solid rgba(255,255,255,0.22);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.heart-chip {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.14);
+  font-size: 0.82rem; font-weight: 700;
+  transition: transform 0.15s ease;
+}
+.heart-chip.pop { animation: chip-pop 0.45s ease; }
+@keyframes chip-pop { 35% { transform: scale(1.3); } }
+.heart-chip-num { color: #ffd3e0; letter-spacing: 0.5px; }
+
 /* portrait */
 .portrait {
   position: relative;
