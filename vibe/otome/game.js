@@ -1,350 +1,543 @@
 /* ============================================================
-   ✨ Vibe Academy ✨ — a tiny otome / visual-novel engine
+   ⚙️ ENGINE — "Crown of Starlight" otome-isekai game
    vibe-coded by Alati & Hermes 🤖💜
 
-   HOW IT WORKS (the short version):
-   - SCRIPT below is the whole story: a list of "beats".
-   - A beat is narration, dialogue, a choice, or the final
-     phone message. Choices add ❤️ points; whoever is leading
-     when the story ends decides which ending you get.
-   - Want to change the story? Edit SCRIPT — or just tell the
-     assistant what should happen, and it will!
+   Reads STORY (story.js) + CAST + GIFTS, and Sound (sound.js).
+   Handles: hub, chapters, choices, trust meter, endings,
+   secret-route unlocks, save/load slots, gallery, settings.
+
+   Progress + saves + settings live in localStorage.
    ============================================================ */
+'use strict';
 
-// ---------- The cast (placeholder names — rename me!) ----------
-const CHARACTERS = {
-  sunny: { name: 'Sunny', emoji: '☀️', grad: 'linear-gradient(135deg,#ffb347,#ffcc33)' },
-  luno:  { name: 'Luno',  emoji: '🌙', grad: 'linear-gradient(135deg,#8e7cf3,#5a4fcf)' },
+// ---------- chapter titles (story text lives in story.js) ----------
+const CHAPTER_TITLES = {
+  1: 'Once Upon a Time…',
+  prince:    { 2: 'The Gilded Cage', 3: 'Crown of Thorns' },
+  knight:    { 2: 'Oath & Blade',    3: 'The Ashford Secret' },
+  mage:      { 2: 'Whispers of the Demon Lord', 3: 'The Ritual' },
+  demonlord: { 2: 'The Hollow Throne', 3: 'Two Worlds' },
 };
+const SPEEDS = { slow: 45, normal: 22, fast: 8 };
+const ROUTE_ORDER = ['prince', 'knight', 'mage', 'demonlord'];
+const ROUTE_EMOJI = { prince: '👑', knight: '🛡️', mage: '📿', demonlord: '🖤' };
 
-// ---------- The story ----------
-const SCRIPT = [
-  // ---- prologue: the late legend ----
-  { bg: 'gate', text: 'Starfall Academy. Your first day. And you are already LATE. The bell is screaming. Your toast is in your mouth. No regrets.' },
-  { bg: 'gate', text: 'You take the corner at maximum velocity—' },
-  {
-    bg: 'gate',
-    prompt: '💥 Time slows down. Who do you collide with?!',
-    choice: [
-      {
-        text: 'Someone with ENORMOUS energy',
-        gives: 'sunny',
-        reply: [
-          { bg: 'gate', who: 'sunny', face: '😳', text: 'OOMPH!!' },
-          { bg: 'gate', who: 'sunny', face: '😄', text: '"OOH! A new student! You have exactly zero minutes until the bell — FOLLOW ME!" (They are already pulling your hand.)' },
-        ],
-      },
-      {
-        text: 'Someone reading AND walking at the same time (how??)',
-        gives: 'luno',
-        reply: [
-          { bg: 'gate', text: 'Luno catches all four of your books mid-air, one by one, without looking up.' },
-          { bg: 'gate', who: 'luno', face: '😌', text: '"…"' },
-          { bg: 'gate', who: 'luno', face: '😐', text: '"…You run like you\'re being chased by your own schedule." (pause) "…It\'s not wrong, though."' },
-        ],
-      },
-      {
-        text: 'Pirouette away at the last second. Touch nothing. Be a ghost.',
-        gives: null,
-        reply: [
-          { bg: 'gate', text: 'The universe is confused. So is the bell. But you — you are FREE.' },
-          { bg: 'gate', text: '(Affection: +0. Style: +100.)' },
-        ],
-      },
-    ],
-  },
+// ---------- persistence ----------
+const LS = { progress: 'crown_progress', settings: 'crown_settings', saves: 'crown_saves' };
+function loadJSON(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return (v === null || v === undefined) ? fallback : v; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 
-  // ---- the seat selection ----
-  { bg: 'hallway', text: 'Somehow, you make it to class with 12 seconds to spare. The teacher gestures vaguely: "Any empty seat."' },
-  { bg: 'hallway', text: 'There are two empty seats. One next to ☀️ Sunny, who is drawing a comic about the headmaster. One next to 🌙 Luno, who is reading a book with no cover. And… the window seat. Empty. Mysterious.' },
-  {
-    bg: 'hallway',
-    prompt: '🪑 Where do you sit?',
-    choice: [
-      {
-        text: 'Next to Sunny',
-        gives: 'sunny',
-        reply: [
-          { bg: 'hallway', who: 'sunny', face: '😄', text: '"OK so RULE NUMBER ONE of this school:"' },
-          { bg: 'hallway', who: 'sunny', face: '🤫', text: '"…the best snacks are in the music-room vending machine. RULE NUMBER TWO: don\'t tell the music teacher I told you."' },
-        ],
-      },
-      {
-        text: 'Next to Luno',
-        gives: 'luno',
-        reply: [
-          { bg: 'hallway', text: 'Luno does not look up. But a spare notebook slides onto your desk.' },
-          { bg: 'hallway', who: 'luno', face: '😐', text: '"…Mine has better handwriting."' },
-          { bg: 'hallway', text: 'The notebook is full of star maps. You say nothing. It is the best thing either of you has ever done.' },
-        ],
-      },
-      {
-        text: 'The window seat. Alone. Gazing out like a side character who will absolutely return later.',
-        gives: null,
-        reply: [
-          { bg: 'hallway', text: 'You brood beautifully out the window. A bird lands nearby and considers you. You consider it back.' },
-        ],
-      },
-    ],
-  },
+let progress = loadJSON(LS.progress, { cleared: { prince: false, knight: false, mage: false, demonlord: false }, gifts: {} });
+let settings = loadJSON(LS.settings, { name: 'Elise', speed: 'normal', sfx: 50, music: false });
+let saves = loadJSON(LS.saves, {});
 
-  // ---- lunch ----
-  { bg: 'cafeteria', text: 'Lunch. The cafeteria smells like adventure (and slightly like the burnt pancakes from home economics). Your tray contains: one mystery meat. Bravery: required.' },
-  {
-    bg: 'cafeteria',
-    prompt: '🍱 Who do you sit with?',
-    choice: [
-      {
-        text: 'Sunny\'s table — they\'re doing a live review of the mystery meat',
-        gives: 'sunny',
-        reply: [
-          { bg: 'cafeteria', who: 'sunny', face: '🤤', text: '"Rate the meat. Go."' },
-          { bg: 'cafeteria', text: 'You: "…9/10, would eat again."' },
-          { bg: 'cafeteria', who: 'sunny', face: '😆', text: '"SEE?! I TOLD YOU! The meat has FANS!"' },
-        ],
-      },
-      {
-        text: 'Luno\'s usual spot — under the big window, total silence, perfect',
-        gives: 'luno',
-        reply: [
-          { bg: 'cafeteria', text: 'Luno is already there, of course. They glance at you. Then — incredibly — they move their bag. An invitation. A revolution.' },
-          { bg: 'cafeteria', text: 'You sit. You eat your mystery meat. The silence is perfect. Two souls, one bench, zero small talk.' },
-          { bg: 'cafeteria', who: 'luno', face: '😌', text: '"…Good bench."' },
-        ],
-      },
-      {
-        text: 'Trade your mystery meat for someone\'s pudding. No names exchanged. A business deal.',
-        gives: null,
-        reply: [
-          { bg: 'cafeteria', text: 'The pudding was excellent. The mystery meat was never seen again. No questions were asked. This is the way.' },
-        ],
-      },
-    ],
-  },
-
-  // ---- the festival ----
-  { bg: 'clubfair', text: 'After school: the club fair! Posters everywhere — baking, robotics, competitive napking, and a club whose only poster is a single onion.' },
-  { bg: 'clubfair', text: 'Before you can decide anything, the festival committee announces it needs volunteers for the haunted house. You raise your hand before anyone can stop you. (Bravery or impulsiveness — the jury is out.)' },
-
-  // ---- the final text (auto-picks based on your affection scores) ----
-  { bg: 'night', phone: true },
-];
-
-// ---------- Endings ----------
-const ENDINGS = {
-  sunny: {
-    title: '🌇 SUNNY ROUTE — "The Co-Adventurer"',
-    text: 'Sunny already has three festival ideas saved in a folder called "US". Chapter 2: The Rooftop Confetti Incident. (To be continued — tell the assistant what happens next!)',
-    card: 'linear-gradient(135deg,#ffd3a7,#ff9a9e)',
-  },
-  luno: {
-    title: '🌌 LUNO ROUTE — "The Quiet Constellation"',
-    text: 'Luno saved you a spot under the star-tree. It\'s the first time they\'ve invited anyone. Chapter 2: The Star-Map Heist. (To be continued…)',
-    card: 'linear-gradient(135deg,#c9c6f7,#8ec5fc)',
-  },
-  tie: {
-    title: '⚖️ BEST FRIENDS ENDING — "The Unholy Trio"',
-    text: 'You, Sunny, and Luno are now an unstoppable trio. Romance? Later. Group-project energy? IMMEDIATE. Chapter 2: The Great Vending Machine Heist.',
-    card: 'linear-gradient(135deg,#a1c4fd,#d299c2)',
-  },
-  solo: {
-    title: '🚶 SOLO ENDING — "The Lone Wolf of Starfall"',
-    text: 'You made zero choices that counted. The school now knows you only as "that mysterious new student." Iconic. Lonely. Both. (Try again — pick sides, chaos, or pudding.)',
-    card: 'linear-gradient(135deg,#e8ebf0,#c9d2dd)',
-  },
+// ---------- runtime state ----------
+const state = {
+  screen: 'hub',
+  route: null, chapter: 0, queue: [], cursor: 0, trust: 0,
+  typing: false, typeTimer: null, fullText: '', onTypeDone: null,
+  awaitingChoice: false, bgKey: null,
 };
+let activeLayer = 0;
+let hubSecretAnnounced = false;
 
-// ---------- State ----------
-let state = null;
-let currentBg = null;
-let typingTimer = null;
-let fullText = '';
-let bgTop = 0;
-
-// ---------- Tiny DOM helper ----------
 const $ = (id) => document.getElementById(id);
+const fmt = (t) => String(t).replaceAll('{name}', (settings.name || 'Elise').trim() || 'Elise');
+function mainRoutesCleared() { return progress.cleared.prince && progress.cleared.knight && progress.cleared.mage; }
 
-// ---------- Boot ----------
-$('start-btn').addEventListener('click', startGame);
-$('restart-btn').addEventListener('click', startGame);
-$('story-screen').addEventListener('click', (e) => {
-  if (e.target.closest('.choice-btn')) return; // choice buttons handle themselves
-  onAdvance();
-});
-document.addEventListener('keydown', (e) => {
-  if (e.code !== 'Space' && e.code !== 'Enter') return;
-  if ($('story-screen').classList.contains('hidden')) return;
-  e.preventDefault();
-  onAdvance();
-});
-
-function resetState() {
-  state = { affection: { sunny: 0, luno: 0 }, cursor: 0, replies: [], current: null };
-  currentBg = null;
+// ---------- background crossfade ----------
+function setBg(key) {
+  if (!key || state.bgKey === key) return;
+  state.bgKey = key;
+  const L = [$('bg-a'), $('bg-b')];
+  const next = 1 - activeLayer;
+  L[next].className = 'bg-layer bg-' + key;
+  void L[next].offsetWidth; // force reflow so the transition plays
+  L[next].style.opacity = '1';
+  L[activeLayer].style.opacity = '0';
+  activeLayer = next;
 }
 
-function startGame() {
-  resetState();
-  $('count-sunny').textContent = '0';
-  $('count-luno').textContent = '0';
-  $('title-screen').classList.add('hidden');
-  $('ending-screen').classList.add('hidden');
-  $('story-screen').classList.remove('hidden');
-  nextBeat();
+// ---------- screens ----------
+function showScreen(name) {
+  state.screen = name;
+  $('hub-screen').classList.toggle('hidden', name !== 'hub');
+  $('play-screen').classList.toggle('hidden', name !== 'play');
+  $('ending-screen').classList.toggle('hidden', name !== 'ending');
+  $('stars').classList.toggle('hidden', name !== 'hub');
 }
 
-// ---------- Engine ----------
-function nextBeat() {
-  const beat = state.replies.length ? state.replies.shift() : SCRIPT[state.cursor++];
-  state.current = beat;
-  if (!beat) return showEnding();
-  renderBeat(beat);
+// ---------- toast ----------
+let toastTimer = null;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
 }
 
-function renderBeat(beat) {
-  setBg(beat.bg);
-
-  if (beat.choice) {
-    setPortrait(null);
-    setSpeaker(null);
-    typeText(beat.prompt);
-    showChoices(beat.choice);
-    return;
+// ---------- starfield ----------
+function makeStars() {
+  const el = $('stars');
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 1;
+    s.style.width = size + 'px'; s.style.height = size + 'px';
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.top = (Math.random() * 100) + '%';
+    s.style.animationDelay = (Math.random() * 4) + 's';
+    s.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+    el.appendChild(s);
   }
-
-  if (beat.phone) {
-    const m = phoneMessage();
-    setPortrait(m.who || null, m.face);
-    setSpeaker(m.speaker, m.who || null);
-    typeText(m.text);
-    return;
-  }
-
-  if (beat.who) {
-    setPortrait(beat.who, beat.face);
-    setSpeaker(CHARACTERS[beat.who].name, beat.who);
-  } else {
-    setPortrait(null);
-    setSpeaker(null);
-  }
-  typeText(beat.text);
 }
 
-function showChoices(options) {
-  const wrap = $('choices');
-  wrap.innerHTML = '';
-  options.forEach((opt) => {
-    const b = document.createElement('button');
-    b.className = 'choice-btn';
-    b.textContent = opt.text;
-    b.addEventListener('click', () => {
-      if (opt.gives) bumpHeart(opt.gives);
-      state.replies = (opt.reply || []).slice();
-      wrap.classList.add('hidden');
-      wrap.innerHTML = '';
-      nextBeat();
-    });
-    wrap.appendChild(b);
-  });
-  wrap.classList.remove('hidden');
-}
-
-function phoneMessage() {
-  const { sunny, luno } = state.affection;
-  if (sunny === 0 && luno === 0) {
-    return { speaker: '📞 Unknown number', text: '📱 "who is this. did you enjoy the school. please respond. — the student council"' };
-  }
-  if (sunny > luno) {
-    return { speaker: 'Sunny', who: 'sunny', face: '😳', text: '📱 "hey!! so. the haunted house needed 4 more volunteers & i put your name down. TWICE. you\'re welcome!! 🌇✨"' };
-  }
-  if (luno > sunny) {
-    return { speaker: 'Luno', who: 'luno', face: '😌', text: '📱 "…the star-tree during festival setup was quiet. perfect. i saved you a spot. tomorrow. before class. …bring snacks. — L"' };
-  }
-  return { speaker: '👯 Group chat', text: '📱 "THE THREE Musketeers" was created by Sunny. Luno has not replied yet. You feel seen by both of them.' };
-}
-
-function showEnding() {
-  const { sunny, luno } = state.affection;
-  let key;
-  if (sunny === 0 && luno === 0) key = 'solo';
-  else if (sunny > luno) key = 'sunny';
-  else if (luno > sunny) key = 'luno';
-  else key = 'tie';
-
-  const e = ENDINGS[key];
-  $('story-screen').classList.add('hidden');
-  $('ending-screen').classList.remove('hidden');
-  $('ending-card').style.background = e.card;
-  $('ending-title').textContent = e.title;
-  $('ending-text').textContent = e.text;
-  $('ending-stats').innerHTML =
-    'Final scores — ☀️ Sunny: <b>' + sunny + '</b> ❤️ &nbsp;·&nbsp; 🌙 Luno: <b>' + luno + '</b> ❤️';
-}
-
-// ---------- Pieces ----------
-function setBg(name) {
-  if (!name || name === currentBg) return;
-  currentBg = name;
-  const layers = [$('bg-a'), $('bg-b')];
-  const next = layers[1 - bgTop];
-  const top = layers[bgTop];
-  next.className = 'bg-layer bg-' + name;
-  next.style.opacity = '0';
-  void next.offsetWidth; // force reflow so the fade actually runs
-  next.style.opacity = '1';
-  top.style.opacity = '0';
-  bgTop = 1 - bgTop;
-}
-
-function setPortrait(who, face) {
-  const p = $('portrait');
-  if (!who) { p.classList.add('off'); return; }
-  const c = CHARACTERS[who];
-  $('portrait-face').textContent = face || '🙂';
-  $('portrait-face').style.background = c.grad;
-  p.classList.remove('off');
-}
-
-function setSpeaker(name, who) {
-  const el = $('speaker');
-  if (!name) { el.className = 'narration'; el.textContent = ''; return; }
-  el.textContent = name;
-  el.className = who || 'neutral';
-}
-
-function bumpHeart(who) {
-  state.affection[who]++;
-  $('count-' + who).textContent = state.affection[who];
-  const chip = $('heart-' + who);
-  chip.classList.remove('pop');
-  void chip.offsetWidth;
-  chip.classList.add('pop');
-}
-
-// ---------- Typewriter ----------
-function typeText(text, speed = 16) {
-  clearInterval(typingTimer);
-  fullText = text;
-  $('text').textContent = '';
+// ---------- typewriter ----------
+function typeText(text, done) {
+  clearInterval(state.typeTimer);
+  state.fullText = text; state.typing = true; state.onTypeDone = done || null;
+  const el = $('text');
+  el.textContent = '';
   $('advance-hint').classList.add('hidden');
+  const speed = SPEEDS[settings.speed] !== undefined ? SPEEDS[settings.speed] : 22;
+  if (speed === 0) { el.textContent = text; state.typing = false; if (done) done(); return; }
   let i = 0;
-  typingTimer = setInterval(() => {
+  state.typeTimer = setInterval(() => {
     i++;
-    $('text').textContent = text.slice(0, i);
-    if (i >= text.length) finishTyping();
+    el.textContent = text.slice(0, i);
+    if (i % 3 === 0) Sound.play('type');
+    if (i >= text.length) { clearInterval(state.typeTimer); state.typing = false; if (done) done(); }
   }, speed);
 }
-
-function finishTyping() {
-  clearInterval(typingTimer);
-  typingTimer = null;
-  $('text').textContent = fullText;
-  const isChoice = state.current && state.current.choice;
-  if (!isChoice) $('advance-hint').classList.remove('hidden');
+function completeText() {
+  clearInterval(state.typeTimer);
+  $('text').textContent = state.fullText;
+  state.typing = false;
+  const d = state.onTypeDone; state.onTypeDone = null;
+  if (d) d();
 }
 
-function onAdvance() {
-  if (state.current && state.current.choice) return; // must pick an option
-  if (typingTimer) { finishTyping(); return; }
-  nextBeat();
+// ---------- portraits ----------
+function showPortrait(ch, face) {
+  const p = $('portrait');
+  p.classList.remove('hidden');
+  p.style.background = ch.grad;
+  $('portrait-face').textContent = face || '😊';
+  p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
 }
+function hidePortrait() { $('portrait').classList.add('hidden'); }
+
+// ---------- trust meter ----------
+function updateTrustMeter() {
+  const m = $('trust-meter');
+  if (state.route && state.chapter >= 2) {
+    const r = STORY.routes[state.route];
+    m.classList.remove('hidden');
+    $('trust-num').textContent = state.trust + '/' + r.threshold;
+    $('trust-fill').style.width = Math.min(100, (state.trust / r.threshold) * 100) + '%';
+  } else {
+    m.classList.add('hidden');
+  }
+}
+function updateRouteTag() {
+  $('route-tag').textContent = state.route
+    ? (STORY.routes[state.route].label + ' · Chapter ' + state.chapter)
+    : 'Chapter 1';
+}
+function addTrust(p) {
+  if (!p) return;
+  state.trust = Math.max(0, state.trust + p);
+  updateTrustMeter();
+  if (p > 0) {
+    Sound.play('heart');
+    const el = document.createElement('span');
+    el.className = 'float-heart';
+    el.textContent = '+' + p + ' ❤️';
+    $('trust-meter').appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+}
+
+// ---------- beat rendering ----------
+function renderBeat() {
+  const beat = state.queue[state.cursor];
+  if (!beat) { endChapter(); return; }
+  if (beat.bg) setBg(beat.bg);
+
+  if (beat.choice) {
+    hidePortrait();
+    $('speaker').textContent = '';
+    state.awaitingChoice = true;
+    typeText(fmt(beat.prompt || ''), () => showChoices(beat));
+    return;
+  }
+  if (beat.who) {
+    const ch = CAST[beat.who] || { name: beat.who, emoji: '❔', grad: 'linear-gradient(135deg,#888,#555)' };
+    showPortrait(ch, beat.face);
+    $('speaker').textContent = ch.name;
+    typeText(fmt(beat.text), () => $('advance-hint').classList.remove('hidden'));
+  } else {
+    hidePortrait();
+    $('speaker').textContent = '';
+    typeText(fmt(beat.text), () => $('advance-hint').classList.remove('hidden'));
+  }
+}
+
+function showChoices(beat) {
+  const box = $('choices');
+  box.innerHTML = '';
+  beat.choice.forEach((opt) => {
+    const locked = opt.requiresCleared && !mainRoutesCleared();
+    const b = document.createElement('button');
+    b.className = 'choice-btn' + (locked ? ' locked' : '');
+    b.textContent = locked ? '🔒 ??? — the story hides this path… for now.' : opt.text;
+    if (locked) { b.disabled = true; }
+    else { b.onclick = () => chooseOption(opt); }
+    box.appendChild(b);
+  });
+  box.classList.remove('hidden');
+}
+
+function chooseOption(opt) {
+  Sound.play('choice');
+  $('choices').innerHTML = '';
+  $('choices').classList.add('hidden');
+  state.awaitingChoice = false;
+  if (opt.setRoute) { startRoute(opt.setRoute); return; }
+  if (opt.points) addTrust(opt.points);
+  if (opt.reply && opt.reply.length) state.queue.splice(state.cursor + 1, 0, ...opt.reply);
+  state.cursor++;
+  renderBeat();
+}
+
+// ---------- run / chapter flow ----------
+function startNewRun() {
+  state.route = null; state.chapter = 1; state.trust = 0;
+  state.queue = STORY.chapter1.slice(); state.cursor = 0;
+  state.bgKey = null;
+  showScreen('play');
+  setBg('void');
+  updateRouteTag(); updateTrustMeter();
+  toast('Chapter 1 — ' + CHAPTER_TITLES[1]);
+  renderBeat();
+}
+
+function startRoute(id) {
+  const r = STORY.routes[id];
+  if (!r) return;
+  state.route = id; state.chapter = 2; state.trust = 0;
+  state.queue = r.chapters[2].slice(); state.cursor = 0;
+  showScreen('play');
+  updateRouteTag(); updateTrustMeter();
+  Sound.play('page');
+  toast('Chapter 2 — ' + CHAPTER_TITLES[id][2]);
+  autosave();
+  renderBeat();
+}
+
+function endChapter() {
+  if (state.chapter === 1) { goHub(); return; }
+  if (state.chapter === 2) {
+    const r = STORY.routes[state.route];
+    state.chapter = 3;
+    state.queue = r.chapters[3].slice(); state.cursor = 0;
+    updateRouteTag(); updateTrustMeter();
+    Sound.play('page');
+    toast('Chapter 3 — ' + CHAPTER_TITLES[state.route][3]);
+    autosave();
+    renderBeat();
+    return;
+  }
+  if (state.chapter === 3) computeEnding();
+}
+
+function computeEnding() {
+  const r = STORY.routes[state.route];
+  const good = state.trust >= r.threshold;
+  showEnding(good ? r.good : r.bad, good);
+}
+
+function showEnding(ending, good) {
+  const route = state.route;
+  if (good) {
+    progress.cleared[route] = true;
+    if (ending.gift) progress.gifts[ending.gift] = true;
+    saveJSON(LS.progress, progress);
+  }
+  showScreen('ending');
+  $('ending-kind').textContent = good
+    ? (route === 'demonlord' ? '🖤 SECRET TRUE ENDING' : '✨ GOOD ENDING')
+    : '💔 BAD ENDING';
+  $('ending-kind').className = good ? 'ending-good' : 'ending-bad';
+  $('ending-title').textContent = ending.title;
+  $('ending-text').textContent = fmt(ending.text);
+
+  const giftEl = $('ending-gift');
+  if (good && ending.gift) {
+    const g = GIFTS[ending.gift];
+    giftEl.classList.remove('hidden');
+    $('gift-emoji').textContent = g.emoji;
+    $('gift-name').textContent = g.name;
+    $('gift-note').textContent = g.note;
+    $('btn-gallery').classList.remove('hidden');
+  } else {
+    giftEl.classList.add('hidden');
+    $('btn-gallery').classList.add('hidden');
+  }
+
+  const sec = $('ending-secret');
+  if (good && route !== 'demonlord' && mainRoutesCleared() && !progress.cleared.demonlord) {
+    sec.classList.remove('hidden');
+    sec.textContent = '🖤 Something stirs in the shadows… a hidden path has opened at the Hub.';
+  } else {
+    sec.classList.add('hidden');
+  }
+
+  Sound.play(good ? 'good' : 'bad');
+  $('btn-replay').textContent = good ? '↺ Replay This Route' : '↺ Try Again';
+  $('btn-replay').onclick = () => { Sound.play('click'); startRoute(route); };
+  $('btn-hub').onclick = () => { Sound.play('click'); goHub(); };
+  $('btn-gallery').onclick = () => { Sound.play('click'); openModal('modal-gallery'); renderGallery(); };
+}
+
+function goHub() {
+  state.route = null; state.chapter = 0; state.queue = []; state.cursor = 0; state.trust = 0;
+  state.awaitingChoice = false;
+  clearInterval(state.typeTimer); state.typing = false;
+  $('choices').innerHTML = ''; $('choices').classList.add('hidden');
+  hidePortrait();
+  showScreen('hub');
+  renderHub();
+}
+
+// ---------- save / load ----------
+function snapshot() {
+  return {
+    route: state.route, chapter: state.chapter,
+    queue: state.queue, cursor: state.cursor, trust: state.trust,
+    bg: state.bgKey, savedAt: Date.now(),
+  };
+}
+function persistSaves() { saveJSON(LS.saves, saves); }
+function autosave() { saves.auto = snapshot(); persistSaves(); }
+
+function previewText(s) {
+  const beat = s.queue && s.queue[s.cursor];
+  if (!beat) return '…';
+  const t = fmt(beat.text || beat.prompt || '');
+  return (t.length > 58 ? t.slice(0, 58) + '…' : t);
+}
+
+function mkBtn(label, fn, cls) {
+  const b = document.createElement('button');
+  b.textContent = label;
+  if (cls) b.className = cls;
+  b.onclick = () => { Sound.play('click'); fn(); };
+  return b;
+}
+
+function renderSlots() {
+  const el = $('slots');
+  el.innerHTML = '';
+  const runActive = state.screen === 'play' && state.queue.length > 0;
+  const slots = [['auto', 'Auto'], ['s1', 'Slot 1'], ['s2', 'Slot 2'], ['s3', 'Slot 3']];
+  slots.forEach(([key, label]) => {
+    const s = saves[key];
+    const row = document.createElement('div');
+    row.className = 'slot';
+    if (!s) {
+      const info = document.createElement('div');
+      info.className = 'slot-info';
+      info.innerHTML = '<strong>' + label + '</strong><span class="slot-empty">— empty —</span>';
+      row.appendChild(info);
+      if (runActive) row.appendChild(mkBtn('💾 Save here', () => { saves[key] = snapshot(); persistSaves(); renderSlots(); renderHub(); toast('Saved to ' + label); }));
+    } else {
+      const rLabel = s.route ? STORY.routes[s.route].label : 'Chapter 1';
+      const date = new Date(s.savedAt).toLocaleString();
+      const info = document.createElement('div');
+      info.className = 'slot-info';
+      info.innerHTML = '<strong>' + label + ' — ' + rLabel + ' · Ch.' + s.chapter + '</strong>' +
+        '<span class="slot-preview">' + previewText(s) + '</span>' +
+        '<span class="slot-date">' + date + '</span>';
+      row.appendChild(info);
+      row.appendChild(mkBtn('📂 Load', () => loadFromSnapshot(s)));
+      row.appendChild(mkBtn('🗑', () => { delete saves[key]; persistSaves(); renderSlots(); renderHub(); }, 'danger'));
+      if (runActive) row.appendChild(mkBtn('💾 Overwrite', () => { saves[key] = snapshot(); persistSaves(); renderSlots(); renderHub(); toast('Saved to ' + label); }));
+    }
+    el.appendChild(row);
+  });
+}
+
+function loadFromSnapshot(s) {
+  if (!s) return;
+  state.route = s.route; state.chapter = s.chapter;
+  state.queue = s.queue || []; state.cursor = s.cursor || 0;
+  state.trust = s.trust || 0;
+  state.bgKey = null;
+  if (s.bg) setBg(s.bg);
+  closeAllModals(); closeQuick();
+  showScreen('play');
+  updateRouteTag(); updateTrustMeter();
+  Sound.play('page');
+  renderBeat();
+}
+
+// ---------- hub ----------
+function renderHub() {
+  $('hub-badges').innerHTML = ROUTE_ORDER.map((id) => {
+    const cleared = !!progress.cleared[id];
+    return '<span class="badge ' + (cleared ? 'cleared' : '') + '" title="' + STORY.routes[id].label + (cleared ? ' — good ending ✓' : ' — not yet') + '">' +
+      ROUTE_EMOJI[id] + (cleared ? ' ✓' : '') + '</span>';
+  }).join('');
+  const secret = $('hub-secret');
+  if (mainRoutesCleared()) {
+    secret.classList.remove('hidden');
+    secret.textContent = progress.cleared.demonlord
+      ? '🖤 You walked the hidden path. The Demon Lord remembers your name.'
+      : '🖤 The hidden path has opened… the Demon Lord awaits in Chapter 1.';
+    if (!hubSecretAnnounced) { hubSecretAnnounced = true; Sound.play('unlock'); }
+  } else {
+    secret.classList.add('hidden');
+    hubSecretAnnounced = false;
+  }
+  const cont = $('btn-continue');
+  if (saves.auto) {
+    const rLabel = saves.auto.route ? STORY.routes[saves.auto.route].label : 'Chapter 1';
+    cont.classList.remove('hidden');
+    cont.textContent = '▶ Continue — ' + rLabel + ' · Ch.' + saves.auto.chapter;
+    cont.onclick = () => { Sound.play('click'); loadFromSnapshot(saves.auto); };
+  } else {
+    cont.classList.add('hidden');
+  }
+}
+
+// ---------- gallery ----------
+function renderGallery() {
+  $('gallery-cleared').innerHTML = 'Cleared good endings: ' + ROUTE_ORDER.map((id) =>
+    '<span class="badge ' + (progress.cleared[id] ? 'cleared' : '') + '">' + ROUTE_EMOJI[id] + (progress.cleared[id] ? ' ✓' : '') + '</span>'
+  ).join(' ');
+  const grid = $('gallery-grid');
+  grid.innerHTML = '';
+  [['adrian', 'prince'], ['caelen', 'knight'], ['lucan', 'mage'], ['nox', 'demonlord']].forEach(([giftKey, routeId]) => {
+    const g = GIFTS[giftKey];
+    const unlocked = !!progress.gifts[giftKey];
+    const card = document.createElement('div');
+    card.className = 'gift-card' + (unlocked ? '' : ' locked');
+    card.innerHTML = unlocked
+      ? '<div class="gift-emoji">' + g.emoji + '</div><strong>' + g.name + '</strong><p>' + g.note + '</p><span class="gift-from">from ' + STORY.routes[routeId].label + ' · good ending</span>'
+      : '<div class="gift-emoji">🔒</div><strong>???</strong><p>Reach the good ending of the ' + STORY.routes[routeId].label + ' route.</p>';
+    grid.appendChild(card);
+  });
+  const sec = $('gallery-secret');
+  if (mainRoutesCleared()) {
+    sec.classList.remove('hidden');
+    sec.textContent = progress.cleared.demonlord
+      ? '🖤 You found the secret true ending. 🖤'
+      : '🖤 A hidden path has opened… return to the Hub.';
+  } else {
+    sec.classList.add('hidden');
+  }
+}
+
+// ---------- modals ----------
+function openModal(id) { $(id).classList.remove('hidden'); }
+function closeModal(id) { $(id).classList.add('hidden'); }
+function closeAllModals() { ['modal-saves', 'modal-gallery', 'modal-settings'].forEach(closeModal); }
+function closeQuick() { $('quickmenu').classList.add('hidden'); }
+
+// ---------- settings wiring ----------
+function syncSettingsUI() {
+  $('set-name').value = settings.name;
+  document.querySelectorAll('input[name="speed"]').forEach((r) => { r.checked = (r.value === settings.speed); });
+  $('set-sfx').value = settings.sfx;
+  $('set-music').checked = !!settings.music;
+}
+function wireSettings() {
+  const nameEl = $('set-name');
+  nameEl.value = settings.name;
+  nameEl.addEventListener('change', () => {
+    settings.name = nameEl.value.trim() || 'Elise';
+    nameEl.value = settings.name;
+    saveJSON(LS.settings, settings);
+    toast('Name set to ' + settings.name);
+  });
+  document.querySelectorAll('input[name="speed"]').forEach((r) => {
+    r.addEventListener('change', () => { if (r.checked) { settings.speed = r.value; saveJSON(LS.settings, settings); } });
+  });
+  const sfxEl = $('set-sfx');
+  sfxEl.value = settings.sfx;
+  sfxEl.addEventListener('input', () => { settings.sfx = +sfxEl.value; Sound.setSfxVolume(settings.sfx / 100); saveJSON(LS.settings, settings); });
+  const musicEl = $('set-music');
+  musicEl.checked = !!settings.music;
+  musicEl.addEventListener('change', () => { settings.music = musicEl.checked; Sound.music(musicEl.checked); saveJSON(LS.settings, settings); });
+  $('set-reset').onclick = () => {
+    if (!confirm('Reset ALL progress, gifts and cleared routes? (Saves are kept.)')) return;
+    progress = { cleared: { prince: false, knight: false, mage: false, demonlord: false }, gifts: {} };
+    saveJSON(LS.progress, progress);
+    hubSecretAnnounced = false;
+    renderHub(); renderGallery();
+    toast('Progress reset. A new story awaits…');
+  };
+}
+
+// ---------- init ----------
+function init() {
+  makeStars();
+  Sound.setSfxVolume((settings.sfx || 50) / 100);
+
+  // hub buttons
+  document.querySelectorAll('[data-hub]').forEach((b) => {
+    b.addEventListener('click', () => {
+      Sound.play('click');
+      const a = b.getAttribute('data-hub');
+      if (a === 'start') startNewRun();
+      if (a === 'saves') { renderSlots(); openModal('modal-saves'); }
+      if (a === 'gallery') { renderGallery(); openModal('modal-gallery'); }
+      if (a === 'settings') { syncSettingsUI(); openModal('modal-settings'); }
+    });
+  });
+
+  // dialogue advance
+  $('dialogue').addEventListener('click', () => {
+    Sound.unlockAudio();
+    if (state.typing) { completeText(); return; }
+    if (state.awaitingChoice) return;
+    state.cursor++;
+    renderBeat();
+  });
+
+  // quick menu
+  $('quickmenu-btn').addEventListener('click', () => { Sound.play('click'); $('quickmenu').classList.toggle('hidden'); });
+  $('qm-resume').onclick = () => { Sound.play('click'); closeQuick(); };
+  $('qm-save').onclick = () => { Sound.play('click'); closeQuick(); renderSlots(); openModal('modal-saves'); };
+  $('qm-load').onclick = () => { Sound.play('click'); closeQuick(); renderSlots(); openModal('modal-saves'); };
+  $('qm-settings').onclick = () => { Sound.play('click'); closeQuick(); syncSettingsUI(); openModal('modal-settings'); };
+  $('qm-hub').onclick = () => { Sound.play('click'); closeQuick(); goHub(); };
+
+  // modal close buttons + backdrop click
+  document.querySelectorAll('.close-modal').forEach((b) => {
+    b.addEventListener('click', () => { Sound.play('click'); closeModal(b.getAttribute('data-close')); });
+  });
+  ['modal-saves', 'modal-gallery', 'modal-settings', 'quickmenu'].forEach((id) => {
+    $(id).addEventListener('click', (e) => { if (e.target === $(id)) { if (id === 'quickmenu') closeQuick(); else closeModal(id); } });
+  });
+
+  wireSettings();
+  showScreen('hub');
+  renderHub();
+
+  // unlock audio on first user gesture
+  const unlock = () => {
+    Sound.unlockAudio();
+    if (settings.music) Sound.music(true);
+    document.removeEventListener('pointerdown', unlock);
+  };
+  document.addEventListener('pointerdown', unlock);
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();

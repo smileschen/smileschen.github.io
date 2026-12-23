@@ -1,72 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>✨ Vibe Academy ✨ — an otome demo</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💜</text></svg>">
-  <link rel="stylesheet" href="style.css?v=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✨ Crown of Starlight ✨ — an otome-isekai game</title>
+<meta name="description" content="Reincarnated as the villainess of your own favorite otome game? Choose a route, choose wisely, unlock the secret ending. An otome visual novel by Alati.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div id="game">
 
-  <!-- ===== Title screen ===== -->
-  <section id="title-screen">
-    <h1>✨ Vibe Academy ✨</h1>
-    <p class="subtitle">a tiny otome demo · chapter 1 of “to be continued”</p>
-    <div class="cast">
-      <div class="cast-card sunny">
-        <div class="face">☀️😄</div>
-        <div class="cname">Sunny</div>
-        <div class="cvibe">Professional optimist.<br>Certified snack-logistics officer.</div>
-      </div>
-      <div class="cast-card luno">
-        <div class="face">🌙😌</div>
-        <div class="cname">Luno</div>
-        <div class="cvibe">Mysterious reader of the star-tree.<br>Speaks in ≤ 6 words. Rarely wrong.</div>
-      </div>
-    </div>
-    <button id="start-btn">▶ Start — it's your first day!</button>
-    <p class="credits">Placeholder cast &amp; story for now — the REAL characters are whatever you tell the assistant. 💬<br>vibe-coded by Alati &amp; Hermes 🤖💜</p>
-  </section>
+<!-- soft crossfading background layers -->
+<div id="bg-a" class="bg-layer"></div>
+<div id="bg-b" class="bg-layer"></div>
 
-  <!-- ===== Story screen ===== -->
-  <section id="story-screen" class="hidden">
-    <div class="bg-layer bg-gate" id="bg-a" style="opacity:1"></div>
-    <div class="bg-layer" id="bg-b"></div>
+<!-- twinkling stars (hub backdrop) -->
+<div id="stars" aria-hidden="true"></div>
 
-    <div id="hearts">
-      <span class="heart-chip" id="heart-sunny">☀️ <span id="count-sunny">0</span> ❤️</span>
-      <span class="heart-chip" id="heart-luno">🌙 <span id="count-luno">0</span> ❤️</span>
-    </div>
+<!-- ══════════════ HUB (first page: four sections) ══════════════ -->
+<div id="hub-screen" class="screen">
+  <header class="hub-header">
+    <p class="hub-kicker">an otome-isekai visual novel</p>
+    <h1 class="hub-title">✨ Crown of Starlight ✨</h1>
+    <p class="hub-tagline">Reincarnated as the villainess of your own favorite otome game?<br>Time to write your own story.</p>
+    <div id="hub-badges" class="hub-badges" title="Cleared routes"></div>
+    <p id="hub-secret" class="hub-secret hidden"></p>
+  </header>
 
-    <div id="stage">
-      <div id="portrait-zone">
-        <div id="portrait" class="off">
-          <div id="portrait-face">🙂</div>
-        </div>
-      </div>
-      <div id="choices" class="hidden"></div>
-      <div id="dialogue">
-        <div id="speaker" class="narration"></div>
-        <div id="text"></div>
-        <div id="advance-hint" class="hidden">▼ click / space</div>
-      </div>
-    </div>
-  </section>
+  <!-- the four sections -->
+  <div class="hub-grid">
+    <button class="hub-card hub-play" data-hub="start">
+      <span class="hub-icon">📖</span>
+      <span class="hub-name">Begin Game</span>
+      <span class="hub-desc">Live Chapter 1: the reincarnation, the cast, and your first fateful choice.</span>
+    </button>
+    <button class="hub-card" data-hub="saves">
+      <span class="hub-icon">💾</span>
+      <span class="hub-name">Save / Load</span>
+      <span class="hub-desc">Three slots plus an automatic save. Also a little button on the side while playing.</span>
+    </button>
+    <button class="hub-card" data-hub="gallery">
+      <span class="hub-icon">🎁</span>
+      <span class="hub-name">Gallery</span>
+      <span class="hub-desc">Every good ending earns a gift from your love interest. Collect them all… if you dare the secret one.</span>
+    </button>
+    <button class="hub-card" data-hub="settings">
+      <span class="hub-icon">⚙️</span>
+      <span class="hub-name">Settings</span>
+      <span class="hub-desc">Your name, text speed, sound effects, music, and a big red reset button.</span>
+    </button>
+  </div>
 
-  <!-- ===== Ending screen ===== -->
-  <section id="ending-screen" class="hidden">
-    <div id="ending-card">
-      <h2 id="ending-title"></h2>
-      <p id="ending-text"></p>
-      <p id="ending-stats"></p>
-      <button id="restart-btn">↺ Play again — try other choices!</button>
-    </div>
-    <p class="next-note">💬 Want a different ending, new characters, or chapter 2? Tell the assistant — this is YOUR game.</p>
-  </section>
+  <button id="btn-continue" class="btn continue-btn hidden">▶ Continue</button>
 
+  <footer class="hub-footer">
+    <p>vibe-coded by Alati &amp; Hermes 🤖💜 · progress saves automatically in this browser</p>
+  </footer>
 </div>
-<script src="game.js?v=1"></script>
+
+<!-- ══════════════ PLAY SCREEN ══════════════ -->
+<div id="play-screen" class="screen hidden">
+  <div class="play-topbar">
+    <span id="route-tag" class="route-tag">Chapter 1</span>
+    <div id="trust-meter" class="trust-meter hidden" title="Trust with your love interest">
+      <span id="trust-label">❤️</span>
+      <div class="trust-track"><div id="trust-fill" class="trust-fill"></div></div>
+      <span id="trust-num">0/0</span>
+    </div>
+  </div>
+
+  <div id="portrait" class="portrait hidden">
+    <span id="portrait-face" class="portrait-face">😊</span>
+    <span id="portrait-sparkle" class="portrait-sparkle">✨</span>
+  </div>
+
+  <div id="dialogue" class="dialogue">
+    <div id="speaker" class="speaker"></div>
+    <p id="text" class="text"></p>
+    <div id="choices" class="choices hidden"></div>
+    <div id="advance-hint" class="advance-hint hidden">▼ click / tap to continue</div>
+  </div>
+</div>
+
+<!-- ══════════════ ENDING SCREEN ══════════════ -->
+<div id="ending-screen" class="screen hidden">
+  <div class="ending-card">
+    <p id="ending-kind" class="ending-kind">✨ GOOD ENDING</p>
+    <h2 id="ending-title" class="ending-title"></h2>
+    <p id="ending-text" class="ending-text"></p>
+    <div id="ending-gift" class="ending-gift hidden">
+      <span id="gift-emoji" class="gift-emoji-big"></span>
+      <p><strong id="gift-name"></strong><br><span id="gift-note" class="gift-note"></span></p>
+    </div>
+    <p id="ending-secret" class="ending-secret hidden"></p>
+    <div class="ending-buttons">
+      <button id="btn-replay" class="btn btn-primary">↺ Replay This Route</button>
+      <button id="btn-gallery" class="btn btn-ghost hidden">🎁 View Gallery</button>
+      <button id="btn-hub" class="btn btn-ghost">🏰 Return to Hub</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SIDE QUICK MENU (in-game save button) ══════════════ -->
+<button id="quickmenu-btn" class="quickmenu-btn" title="Save / Load / Settings">💾</button>
+<div id="quickmenu" class="quickmenu hidden">
+  <button id="qm-resume">▶ Resume</button>
+  <button id="qm-save">💾 Save</button>
+  <button id="qm-load">📂 Load</button>
+  <button id="qm-settings">⚙️ Settings</button>
+  <button id="qm-hub">🏰 Hub</button>
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<div id="modal-saves" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close close-modal" data-close="modal-saves" aria-label="Close">✕</button>
+    <h2>💾 Save / Load</h2>
+    <p class="modal-sub">Slot "Auto" updates whenever a new chapter begins.</p>
+    <div id="slots"></div>
+  </div>
+</div>
+
+<div id="modal-gallery" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close close-modal" data-close="modal-gallery" aria-label="Close">✕</button>
+    <h2>🎁 Gift Gallery</h2>
+    <p id="gallery-cleared" class="modal-sub"></p>
+    <div id="gallery-grid" class="gallery-grid"></div>
+    <p id="gallery-secret" class="gallery-secret hidden"></p>
+  </div>
+</div>
+
+<div id="modal-settings" class="modal hidden">
+  <div class="modal-card">
+    <button class="modal-close close-modal" data-close="modal-settings" aria-label="Close">✕</button>
+    <h2>⚙️ Settings</h2>
+    <div class="setting-row">
+      <label for="set-name">Protagonist name</label>
+      <input id="set-name" type="text" maxlength="20" placeholder="Elise">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Text speed</span>
+      <div class="radio-group">
+        <label><input type="radio" name="speed" value="slow"> 🐢 Slow</label>
+        <label><input type="radio" name="speed" value="normal"> 🙂 Normal</label>
+        <label><input type="radio" name="speed" value="fast"> ⚡ Fast</label>
+      </div>
+    </div>
+    <div class="setting-row">
+      <label for="set-sfx">Sound effects</label>
+      <input id="set-sfx" type="range" min="0" max="100" value="50">
+    </div>
+    <div class="setting-row">
+      <label for="set-music">Music <span class="hint">(generated live, no files)</span></label>
+      <input id="set-music" type="checkbox">
+    </div>
+    <div class="setting-row">
+      <button id="set-reset" class="btn btn-danger">🗑 Reset all progress</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="story.js?v=2"></script>
+<script src="sound.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
