@@ -1,5 +1,5 @@
 /* ============================================================
-   📖 STORY DATA — "Crown of Starlight" (an otome visual novel — you are pulled INTO the game)
+   📖 STORY DATA — "Crown of Starlight" (an otome visual novel — Elise is simply the heroine; told straight, in-world)
    vibe-coded by Alati & Hermes 🤖💜
 
    This file is ONLY the story. The engine (game.js) reads it.
@@ -44,26 +44,26 @@ const STORY = {
 
   // ================= CHAPTER 1 — shared intro + route pick =================
   chapter1: [
-    { bg: 'void', text: `You know how this story goes. You have poured 200 hours into "Crown of Starlight" — the otome game where a princess chooses between a prince, a knight, a mage… and something far worse.` },
-    { bg: 'void', text: `The screen flashed white. The controller slipped from your hands — and the world you were playing fell away around you.` },
-    { bg: 'academy', text: `You wake up somewhere impossible: the Royal Academy of Valois, straight out of the game. You know these halls, and you know your role here — a scholarship noble among heirs. You are still yourself, just… inside the story now.` },
-    { bg: 'academy', who: 'pip', face: '😱', text: `"{name}! There you are! You've been asleep in the courtyard all night! …Please tell me you're okay?!"` },
-    { bg: 'academy', text: `Pip. Your best friend. A scholarship commoner with more energy than sense. You know Pip. You've PLAYED Pip. You know the whole plot: the villainess Cordelia Ashford, her fiancé the prince, her brother the knight… and the Demon Lord who burns the world in the "true route."` },
-    { bg: 'academy', text: `You know every secret. Every twist. Every ending. The question is — which one will YOU live?` },
+    { bg: 'academy', text: `The Royal Academy of Valois — marble halls, stained glass, and a thousand whispering heirs. Today is your first day, {name}.` },
+    { bg: 'academy', text: `You earned your place on a scholarship — a commoner's name among noble bloodlines. Every eye in the courtyard measures you. You keep your chin up and your eyes forward.` },
+    { bg: 'academy', text: `The entrance ceremony is about to begin. You smooth your scholarship robes, square your shoulders, and walk into the great hall like you were born to these halls.` },
+    { bg: 'academy', who: 'pip', face: '😱', text: `"{name}! There you are! I've been searching the whole campus for you! …The entrance ceremony is starting — come on!"` },
+    { bg: 'academy', text: `Pip — your best friend since the scholarship exams, a commoner with more energy than sense. Around you, the court of Valois: Lady Cordelia Ashford, the heiress everyone fawns on; her fiancé, Prince Adrian; and her brother, Sir Caelen, who watches you like a riddle.` },
+    { bg: 'academy', text: `And beyond them all, the reason the kingdom holds its breath: the Demon Lord, stirring in the north. The elders whisper his curse can be broken. Today your story at Valois begins — and whichever heart you choose, it will not be a quiet year.` },
     {
       bg: 'academy',
-      prompt: `🌀 How do you handle the fact that you're inside the game?`,
+      prompt: `✨ First impressions. The court of Valois is watching — how do you face them?`,
       choice: [
-        { text: `"This is a dream. A very detailed, very tasty dream."`, points: 0,
-          reply: [ { bg: 'academy', who: 'pip', face: '🤨', text: `"…You ate the flowers earlier, {name}. Please never change."` } ] },
-        { text: `"New game plus. I know all the secrets — and I'm playing for a NEW ending."`, points: 1,
-          reply: [ { bg: 'academy', text: `A slow smile spreads across your face. Pip has no idea what that means. Yet.` } ] },
-        { text: `"I'm not dreaming. I'm inside the story now — and I'm not watching from the outside anymore."`, points: 1,
-          reply: [ { bg: 'academy', who: 'pip', face: '😊', text: `"That's the {name} I know!"` } ] },
+        { text: `Walk in like you belong — chin up, like the scholarship is a crown.`, points: 1,
+          reply: [ { bg: 'academy', who: 'pip', face: '😮', text: `"{name}! Okay, you're terrifying. I love it."` } ] },
+        { text: `Stick close to Pip. Loyalty before first impressions.`, points: 1,
+          reply: [ { bg: 'academy', who: 'pip', face: '😊', text: `"Team Us against the whole academy — that's the spirit!"` } ] },
+        { text: `Keep your head down. You didn't come here to be watched.`, points: 0,
+          reply: [ { bg: 'academy', text: `You keep to the margins. The hall forgets you exist — and that was the point.` } ] },
       ],
     },
-    { bg: 'gate', text: `The academy gates open. Today is the entrance ceremony — and the day the story begins. Through the crowd you spot them: a prince in gold, a knight in silver, a mage in violet…` },
-    { bg: 'gate', text: `…and somewhere in the shadows, a feeling you can't name. As if the story itself is watching you choose.` },
+    { bg: 'gate', text: `The ceremony ends and the academy gates open behind you. The real education begins now — the lessons, the rivalries, the ballrooms… and the question no one at Valois says aloud.` },
+    { bg: 'gate', text: `…and somewhere in the shadows, a feeling you can't name. As if fate itself is watching you choose.` },
     {
       bg: 'gate',
       prompt: `💘 Which heart will you follow? (This chooses your route.)`,
@@ -71,7 +71,7 @@ const STORY = {
         { text: `👑 Prince Adrian — duty, ballrooms, and a gilded cage.`, setRoute: 'prince' },
         { text: `🛡️ Sir Caelen — oaths, steel, and quiet devotion.`, setRoute: 'knight' },
         { text: `📿 Brother Lucan — forbidden knowledge and the Demon Lord.`, setRoute: 'mage' },
-        { text: `🖤 …the one the game never tells you about. The Demon Lord.`, setRoute: 'demonlord', requiresCleared: true },
+        { text: `🖤 …the one no one warns you about. The Demon Lord.`, setRoute: 'demonlord', requiresCleared: true },
       ],
     },
   ],
@@ -115,7 +115,7 @@ const STORY = {
           {
             bg: 'throne', prompt: `⚔️ The court watches. What is your move?`,
             choice: [
-              { text: `Use your knowledge of the plot to expose the assassin's ally.`, points: 2,
+              { text: `Use your read of the court to expose the assassin's ally.`, points: 2,
                 reply: [ { bg: 'throne', text: `You name the traitor no one else could know. The court gasps. Adrian stares at you like you're magic.` } ] },
               { text: `Throw yourself in front of the next blade.`, points: 2,
                 reply: [ { bg: 'throne', text: `Pain. Then Caelen intercepts the second strike. Adrian holds you like the world is ending.` } ] },
@@ -212,8 +212,8 @@ const STORY = {
       id: 'mage', label: '📿 The Mage', char: 'lucan', threshold: 5,
       chapters: {
         2: [
-          { bg: 'library', text: `Brother Lucan — court mage and oracle — summons you to the tower library. "You see things you shouldn't, {name}. You flinch at prophecies you've never heard. You are… not from here."` },
-          { bg: 'library', who: 'lucan', face: '🤔', text: `"I have studied the Demon Lord my whole life. I know what is coming. And I know you were pulled through from outside — you know how this story ends, and that makes you the only variable that matters."` },
+          { bg: 'library', text: `Brother Lucan — court mage and oracle — summons you to the tower library. "You see things you shouldn't, {name}. You flinch at prophecies you've never heard. The stars have been trying to tell me about you for years."` },
+          { bg: 'library', who: 'lucan', face: '🤔', text: `"I have studied the Demon Lord my whole life. I know what is coming. And every prophecy I have ever read has a gap where you stand, {name}. You are the variable that changes everything."` },
           {
             bg: 'library', prompt: `📿 Lucan knows too much. What do you do?`,
             choice: [
@@ -221,7 +221,7 @@ const STORY = {
                 reply: [ { bg: 'library', who: 'lucan', face: '😊', text: `"Then let us begin. Time is shorter than the texts admit."` } ] },
               { text: `"You're insane. Leave me out of this."`, points: -2,
                 reply: [ { bg: 'library', who: 'lucan', face: '😔', text: `"…I hoped you would understand. Apparently not."` } ] },
-              { text: `Ask him — carefully — what he knows about "the true route."`, points: 1,
+              { text: `Ask him — carefully — what he knows about the forbidden truth.`, points: 1,
                 reply: [ { bg: 'library', text: `He goes very still. "…You've heard that phrase too. Oh, {name}. We are in deeper than I thought."` } ] },
             ],
           },
@@ -243,8 +243,8 @@ const STORY = {
             choice: [
               { text: `Help Lucan perform the counter-ritual.`, points: 2,
                 reply: [ { bg: 'shrine', text: `Your voices join his. The circle holds — barely. The cult's summoning collapses.` } ] },
-              { text: `Use your knowledge of the plot to find the ritual's weak point.`, points: 2,
-                reply: [ { bg: 'shrine', text: `You know this scene. You shout the exact phrase that breaks the chain. Lucan stares at you like you're the prophecy.` } ] },
+              { text: `Use your understanding of the ritual to find its weak point.`, points: 2,
+                reply: [ { bg: 'shrine', text: `The right words surface from memory. You shout the phrase that breaks the chain. Lucan stares at you like you're the prophecy.` } ] },
               { text: `Run. This is beyond saving.`, points: -2,
                 reply: [ { bg: 'shrine', text: `You run. Behind you, the light gutters. Lucan does not call for you. That is somehow worse.` } ] },
             ],
@@ -265,7 +265,7 @@ const STORY = {
               text: `The ritual is sealed, the Demon Lord stays chained — and Lucan chooses you over his tower, his vows, and his lonely scholarship. The darkness knocks. You answer it together. (Chapter 2 of your story: The Sealed Chapter.)`,
               gift: 'lucan' },
       bad:  { title: '💔 BAD END — "The Unwritten Page"',
-              text: `The ritual falters, and the story reclaims its tragic shape. Lucan disappears into the archives — or something worse. The page with your name on it stays blank. (Try again — decode it WITH him.)`,
+              text: `The ritual falters, and tragedy reclaims its shape. Lucan disappears into the archives — or something worse. The prophecy closes without you. (Try again — decode it WITH him.)`,
               gift: null },
     },
 
@@ -274,7 +274,7 @@ const STORY = {
       id: 'demonlord', label: '🖤 The Demon Lord', char: 'nox', threshold: 5, secret: true,
       chapters: {
         2: [
-          { bg: 'demonrealm', text: `You did not mean to come here. But the story pulled you — and now you stand in the Hollow Throne, before the Demon Lord himself. Nox. The final boss. The end of the world.` },
+          { bg: 'demonrealm', text: `You did not mean to come here. But fate brought you here — and now you stand in the Hollow Throne, before the Demon Lord himself. Nox. The end of the world.` },
           { bg: 'demonrealm', who: 'nox', face: '😌', text: `"A mortal. In my hall. And you are not afraid of me." (He tilts his head.) "…Why is that, little star?"` },
           {
             bg: 'demonrealm', prompt: `🖤 The Demon Lord studies you like a rare bird.`,
@@ -287,7 +287,7 @@ const STORY = {
                 reply: [ { bg: 'demonrealm', who: 'nox', face: '🤔', text: `"…So you've heard the forbidden ending. Sit. There is much they never told you."` } ] },
             ],
           },
-          { bg: 'demonrealm', text: `And he tells you. The "Demon Lord" was never a monster — he was a guardian, scapegoated by a court that feared what it couldn't control. The world's fear was manufactured. The game lied.` },
+          { bg: 'demonrealm', text: `And he tells you. The "Demon Lord" was never a monster — he was a guardian, scapegoated by a court that feared what it couldn't control. The world's fear was manufactured. The court lied.` },
           {
             bg: 'demonrealm', prompt: `🖤 The truth is heavier than any lie.`,
             choice: [
@@ -324,7 +324,7 @@ const STORY = {
         ],
       },
       good: { title: '🖤 TRUE LOVE — "The Name You Said"',
-              text: `You stand beside Nox as the truth breaks over both worlds. He does not burn it. He rebuilds it — with you at his side, teaching two worlds each other's names. The secret route was never hidden. It was just never chosen. (This is the ending the game was always waiting for.)`,
+              text: `You stand beside Nox as the truth breaks over both worlds. He does not burn it. He rebuilds it — with you at his side, teaching two worlds each other's names. The hidden path was never hidden. It was just never chosen. (This is the future both worlds were waiting for.)`,
               gift: 'nox' },
       bad:  { title: '💔 BAD END — "The Hollow Throne, Empty"',
               text: `The army comes. The Demon Lord falls — and something with your name goes with him. Some doors only open once. (Try again — choose HIM, and the truth.)`,
