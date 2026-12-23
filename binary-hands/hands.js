@@ -42,7 +42,8 @@ function buildHand(container, side) {
   const handName = side === 'right' ? 'Right' : 'Left';
   const svg = el('svg', { viewBox: '0 0 200 280', class: 'hand-svg', focusable: 'false' }, container);
   // Palm and wrist, drawn first so fingers sit on top.
-  el('path', { class: 'palm', d: 'M45 278 L45 178 Q45 138 82 136 L122 136 Q159 138 159 178 L159 278' }, svg);
+  // Palm and wrist: sides taper to a slimmer wrist, rounded at the bottom.
+  el('path', { class: 'palm', d: 'M52 278 C50 250 46 224 45 196 Q45 140 82 136 L122 136 Q159 140 159 196 C158 224 154 250 148 278 Q100 280 52 278' }, svg);
   el('path', { class: 'crease', d: 'M58 185 Q100 205 146 182' }, svg);
   el('path', { class: 'crease', d: 'M64 222 Q100 236 138 220' }, svg);
   const fingers = {};
@@ -100,10 +101,16 @@ const wheels = weights.map((weight) => {
   wheel.appendChild(digit);
   wheel.addEventListener('click', () => toggleBit(weight));
   wheelButtons.push(wheel);
+  const power = document.createElement('span');
+  power.className = 'bit-power';
+  power.append('2');
+  const sup = document.createElement('sup');
+  sup.textContent = String(Math.log2(weight));
+  power.appendChild(sup);
   const label = document.createElement('span');
   label.className = 'bit-weight';
   label.textContent = weight;
-  wrap.append(wheel, label);
+  wrap.append(wheel, power, label);
   register.appendChild(wrap);
   return digit;
 });

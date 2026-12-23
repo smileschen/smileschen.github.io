@@ -24,8 +24,8 @@
   .reset:hover { color: #7adbb8; }
 }
 .hand-panel, .finger-panel { margin-top: 18px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-.hands { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 8px clamp(18px, 3vw, 36px) 4px; }
-.hand { min-width: 0; max-width: 190px; margin: 0 auto; }
+.hands { display: flex; justify-content: center; gap: clamp(10px, 2vw, 24px); padding: 8px clamp(18px, 3vw, 36px) 4px; }
+.hand { min-width: 0; flex: 0 1 190px; }
 .hand-svg { display: block; width: 100%; height: auto; color: var(--ink); }
 .hand-caption { text-align: center; color: var(--muted); font-size: .82rem; font-weight: 620; margin-top: 4px; }
 .finger-motion { transition: transform 320ms ease; }
@@ -49,7 +49,9 @@
 .wheel[aria-pressed="true"] { border-color: var(--teal); }
 .wheel-digit, .old-digit { line-height: 1.1; text-align: center; width: 100%; font: 540 clamp(1.7rem, 3.2vw, 2.8rem)/1.1 var(--mono); }
 .old-digit { position: absolute; inset: 0; }
-.bit-weight { display: block; text-align: center; margin-top: 4px; color: var(--muted); font: .78rem/1.45 var(--mono); }
+.bit-power { display: block; text-align: center; margin-top: 3px; color: var(--muted); font: .72rem/1.2 var(--mono); }
+.bit-power sup { font-size: .68em; }
+.bit-weight { display: block; text-align: center; margin-top: 2px; color: var(--muted); font: .78rem/1.45 var(--mono); }
 .register-caption { padding: 0 clamp(18px, 3vw, 36px) 10px; color: var(--muted); font-size: .82rem; line-height: 1.5; text-align: center; }
 .playback-bar { display: flex; align-items: center; gap: 10px; padding: 10px clamp(18px, 3vw, 36px); border-top: 1px solid var(--line); flex-wrap: wrap; }
 .play { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 110px; height: 35px; padding: 0 13px; border: 1px solid #a4e7c9; border-radius: 6px; background: #a8ebce; color: #183d33; font-size: .87rem; font-weight: 700; }
