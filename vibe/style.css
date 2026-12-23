@@ -1,0 +1,132 @@
+/* ============================================================
+   Vibe Lab — this page's OWN stylesheet.
+   It deliberately does not use the site's shared CSS, so every
+   change we make shows up here and nowhere else on the site.
+   ============================================================ */
+
+* { box-sizing: border-box; }
+
+/* The page's color "ingredients". Change these and the whole
+   page follows — that's the trick behind the vibe switcher. */
+:root {
+  --bg: #fffdf7;
+  --card: #ffffff;
+  --text: #2b2b33;
+  --muted: #6f6f7a;
+  --accent: #ff5fa2;        /* candy pink (default vibe) */
+  --accent-soft: #ffe4f0;
+  --border: #f0dfe8;
+}
+
+/* Each vibe is just a handful of variable swaps. 🪩 goes full dark mode. */
+body[data-vibe="ocean"] {
+  --accent: #1f9cf0; --accent-soft: #def0ff; --border: #d8e8f4;
+}
+body[data-vibe="forest"] {
+  --accent: #2fa860; --accent-soft: #e1f6e9; --border: #d8eade;
+}
+body[data-vibe="disco"] {
+  --bg: #191230;
+  --card: #251b45;
+  --text: #f4efff;
+  --muted: #b7a8dd;
+  --accent: #a855f7;
+  --accent-soft: #33245c;
+  --border: #3d2d6b;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+header, main, footer {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+header { padding-top: 44px; text-align: center; }
+header h1 { font-size: clamp(2.1rem, 6vw, 3rem); margin: 0 0 10px; }
+.tagline { color: var(--muted); max-width: 580px; margin: 0 auto; }
+
+main { padding-bottom: 12px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin: 18px 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+.card h2 { margin: 0 0 6px; font-size: 1.3rem; }
+.card p  { margin: 4px 0 14px; color: var(--muted); }
+.card .note { font-size: 0.92rem; margin-top: 14px; }
+
+button {
+  font: inherit;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+button:hover  { filter: brightness(1.1); transform: translateY(-1px); }
+button:active { transform: translateY(0) scale(0.96); }
+
+/* --- 1 · vibe switcher --- */
+.vibe-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.vibe-buttons button.active {
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--accent);
+}
+
+/* --- 2 · idea spinner --- */
+.idea-output {
+  font-size: 1.12rem;
+  color: var(--text);
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-height: 1.6em;
+  margin-top: 14px;
+  transition: background 0.4s ease;
+}
+
+/* --- 3 · sticker board --- */
+#board {
+  position: relative;
+  min-height: 280px;
+  background: var(--accent-soft);
+  border: 2px dashed var(--accent);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background 0.4s ease, border-color 0.4s ease;
+}
+.sticker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  pointer-events: none;      /* clicks pass through to the board */
+  animation: pop 0.18s ease-out;
+}
+@keyframes pop { from { scale: 0; } to { scale: 1; } }
+
+/* --- lists --- */
+.card ul, .card ol { padding-left: 22px; margin: 8px 0; }
+.card li { margin: 7px 0; }
+
+footer { text-align: center; padding-bottom: 36px; }
+footer p { color: var(--muted); font-size: 0.92rem; }

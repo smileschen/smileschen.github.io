@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vibe Lab 🧪 — my first live webpage</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+  <header>
+    <h1>🧪 Vibe Lab</h1>
+    <p class="tagline">
+      My first live webpage — built by <strong>vibe coding</strong>:
+      I describe what I want, the AI assistant writes the code, and I test it right here.
+    </p>
+  </header>
+
+  <main>
+
+    <section class="card" id="vibe-switcher">
+      <h2>1 · Pick your vibe</h2>
+      <p>Click a button and watch the whole page change its colors.</p>
+      <div class="vibe-buttons">
+        <button data-vibe="candy" class="active">🍬 Candy</button>
+        <button data-vibe="ocean">🌊 Ocean</button>
+        <button data-vibe="forest">🌲 Forest</button>
+        <button data-vibe="disco">🪩 Disco</button>
+      </div>
+    </section>
+
+    <section class="card" id="idea-spinner">
+      <h2>2 · Idea spinner</h2>
+      <p>Not sure what to build next? Spin for a random project idea.</p>
+      <button id="spin-btn">🎰 Spin for an idea</button>
+      <p class="idea-output" id="idea-output">Press the button…</p>
+    </section>
+
+    <section class="card" id="sticker-board">
+      <h2>3 · Sticker board</h2>
+      <p>Click or tap anywhere on the board to drop a random sticker. Maximum chaos, zero consequences.</p>
+      <div id="board"></div>
+      <p><button id="clear-btn">🧹 Clear the board</button></p>
+    </section>
+
+    <section class="card" id="ideas-menu">
+      <h2>Things we could build together</h2>
+      <p>Pick one (or invent your own!) and tell the assistant:</p>
+      <ul>
+        <li>🍩 A clicker game — collect bubble tea, buy upgrades, go feral.</li>
+        <li>🗺️ A choose-your-own-adventure story where you are the main character.</li>
+        <li>🎧 A quiz that tests your friends on your favorite music, shows, or movies.</li>
+        <li>🎨 A drawing pad where visitors can leave doodles.</li>
+        <li>✨ A random hype / compliment generator.</li>
+        <li>🐣 A virtual pet that gets hungry if you forget about it.</li>
+        <li>🎂 A birthday card that explodes into confetti when clicked.</li>
+        <li>🤔 A “would you rather” generator with gloriously impossible choices.</li>
+        <li>🪩 A disco floor that lights up when you click it.</li>
+        <li>📊 A silly statistics demo — because my dad is a statistics professor and could not resist.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="how-it-works">
+      <h2>How vibe coding works</h2>
+      <ol>
+        <li><strong>You describe an idea in plain language.</strong> No coding required. (“Make a button that rains donuts when I click it.”)</li>
+        <li><strong>The AI assistant writes the code</strong> and publishes it to this page.</li>
+        <li><strong>You open the link, try it, and say what to fix or add.</strong> “More confetti.” “Make the button bigger.” “Why is it purple??”</li>
+        <li><strong>Repeat as many times as you want.</strong> That’s the whole secret: you steer by vibe, not by syntax.</li>
+      </ol>
+      <p class="note">Nothing here is permanent or scary — this is a sandbox. Break it, and we’ll fix it together.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>This page lives at <strong>smileschen.github.io/vibe/</strong> — every time we change something, this same link updates. 🔄</p>
+  </footer>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>
