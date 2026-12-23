@@ -1,0 +1,256 @@
+/* ============================================================
+   ✨ Vibe Academy ✨ — otome demo stylesheet
+   (this page only — it never touches the rest of the site)
+   ============================================================ */
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: #14102a;
+  color: #fff;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+#game { position: fixed; inset: 0; }
+
+.hidden { display: none !important; }
+
+/* ---------- backgrounds (two layers, crossfaded) ---------- */
+.bg-layer {
+  position: absolute; inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.bg-gate {
+  background:
+    radial-gradient(circle at 82% 22%, rgba(255, 250, 210, 0.95) 0%, rgba(255, 250, 210, 0) 22%),
+    linear-gradient(180deg, #ffe29f 0%, #ffa99f 45%, #9fbef9 100%);
+}
+
+.bg-hallway {
+  background: linear-gradient(180deg, #f6d365 0%, #fda085 100%);
+}
+
+.bg-cafeteria {
+  background: linear-gradient(180deg, #fddb92 0%, #a8e0d3 60%, #d1fdff 100%);
+}
+
+.bg-clubfair {
+  background: linear-gradient(180deg, #fccb90 0%, #d57eeb 100%);
+}
+
+.bg-night {
+  background:
+    radial-gradient(2px 2px at 18% 28%, #fff 49%, transparent 51%),
+    radial-gradient(2px 2px at 32% 12%, #ffe9a8 49%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 55% 22%, #fff 49%, transparent 51%),
+    radial-gradient(2px 2px at 68% 9%, #cfe4ff 49%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 78% 30%, #fff 49%, transparent 51%),
+    radial-gradient(2px 2px at 88% 16%, #ffe9a8 49%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 38%, #fff 49%, transparent 51%),
+    radial-gradient(2px 2px at 10% 45%, #cfe4ff 49%, transparent 51%),
+    linear-gradient(180deg, #0f2027 0%, #203a43 55%, #2c5364 100%);
+}
+
+/* ---------- title screen ---------- */
+#title-screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 20px; text-align: center; padding: 24px;
+  background:
+    radial-gradient(circle at 20% 18%, rgba(255, 143, 171, 0.25) 0%, transparent 30%),
+    radial-gradient(circle at 80% 75%, rgba(142, 124, 243, 0.3) 0%, transparent 35%),
+    linear-gradient(160deg, #2b1a4e 0%, #4a2a6b 45%, #8a4f9e 100%);
+  overflow-y: auto;
+}
+
+#title-screen h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 7vw, 3.6rem);
+  text-shadow: 0 2px 22px rgba(255, 180, 255, 0.5);
+}
+
+.subtitle { margin: 0; color: #d9c9f5; }
+
+.cast { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+.cast-card {
+  width: 215px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.cast-card.sunny { border-color: rgba(255, 200, 80, 0.55); }
+.cast-card.luno  { border-color: rgba(150, 130, 255, 0.55); }
+.cast-card .face  { font-size: 42px; }
+.cast-card .cname { font-weight: 700; font-size: 1.15rem; margin: 4px 0 2px; }
+.cast-card .cvibe { font-size: 0.85rem; color: #e4d9f7; line-height: 1.45; }
+
+#start-btn, #restart-btn {
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: none;
+  background: linear-gradient(135deg, #ff8fab, #ffc75f);
+  color: #3a1230;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+#start-btn:hover, #restart-btn:hover { transform: scale(1.06); }
+
+.credits { font-size: 0.8rem; color: #b9a6dd; line-height: 1.6; margin: 0; }
+
+/* ---------- story screen ---------- */
+#story-screen { position: absolute; inset: 0; }
+
+#hearts {
+  position: absolute; top: 14px; right: 16px;
+  display: flex; gap: 10px; z-index: 5;
+}
+.heart-chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(18, 12, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-weight: 700;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.heart-chip.pop { animation: heartpop 0.35s ease; }
+@keyframes heartpop { 40% { transform: scale(1.35); } }
+
+#stage {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 12px 16px 20px;
+}
+
+/* portrait zone keeps a fixed height so nothing jumps around */
+#portrait-zone {
+  height: 165px;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+
+#portrait {
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+#portrait.off { opacity: 0; transform: translateY(14px); }
+
+#portrait-face {
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 72px;
+  background: linear-gradient(135deg, #b8b8c8, #8f8fa8);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(255, 255, 255, 0.25);
+}
+
+/* choices stack right above the dialogue box */
+#choices {
+  width: min(640px, 100%);
+  margin: 0 auto 12px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.choice-btn {
+  font: inherit;
+  text-align: left;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(30, 20, 60, 0.88);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.choice-btn:hover { background: rgba(96, 62, 168, 0.92); transform: translateX(5px); }
+
+/* dialogue box */
+#dialogue {
+  position: relative;
+  width: min(760px, 100%);
+  margin: 0 auto;
+  min-height: 120px;
+  padding: 20px 22px 18px;
+  border-radius: 16px;
+  background: rgba(18, 12, 38, 0.87);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+
+#speaker {
+  position: absolute; top: -16px; left: 18px;
+  padding: 5px 16px;
+  border-radius: 999px;
+  font-weight: 800; font-size: 0.95rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+#speaker.narration { display: none; }
+#speaker.neutral { background: rgba(255, 255, 255, 0.2); }
+#speaker.sunny { background: linear-gradient(135deg, #ff9a3d, #ffcc33); color: #4a2800; }
+#speaker.luno  { background: linear-gradient(135deg, #8e7cf3, #5a4fcf); }
+
+#text { margin: 6px 0 0; font-size: 1.06rem; line-height: 1.65; min-height: 3.3em; }
+
+#advance-hint {
+  position: absolute; right: 16px; bottom: 8px;
+  font-size: 0.78rem; color: #cbb8ee;
+  animation: bob 1.1s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
+}
+
+/* ---------- ending screen ---------- */
+#ending-screen {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px; padding: 24px;
+  background: linear-gradient(160deg, #1b1233 0%, #33205c 100%);
+  overflow-y: auto;
+}
+
+#ending-card {
+  max-width: 560px;
+  padding: 34px 30px;
+  border-radius: 20px;
+  text-align: center;
+  color: #2b2233;
+  background: linear-gradient(135deg, #ffd3a7, #ff9a9e);
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.45);
+}
+#ending-title { margin: 0 0 14px; font-size: 1.45rem; }
+#ending-text { margin: 0 0 18px; line-height: 1.6; }
+#ending-stats { margin: 0 0 22px; font-size: 0.95rem; }
+
+.next-note {
+  max-width: 560px; margin: 0;
+  font-size: 0.88rem; color: #cbb8ee; text-align: center; line-height: 1.5;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 600px) {
+  #portrait-zone { height: 130px; }
+  #portrait-face { width: 108px; height: 108px; font-size: 54px; }
+  #text { font-size: 1rem; }
+  #dialogue { min-height: 128px; }
+  #hearts { top: 10px; right: 10px; }
+}

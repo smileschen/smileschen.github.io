@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>✨ Vibe Academy ✨ — an otome demo</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💜</text></svg>">
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="game">
+
+  <!-- ===== Title screen ===== -->
+  <section id="title-screen">
+    <h1>✨ Vibe Academy ✨</h1>
+    <p class="subtitle">a tiny otome demo · chapter 1 of “to be continued”</p>
+    <div class="cast">
+      <div class="cast-card sunny">
+        <div class="face">☀️😄</div>
+        <div class="cname">Sunny</div>
+        <div class="cvibe">Professional optimist.<br>Certified snack-logistics officer.</div>
+      </div>
+      <div class="cast-card luno">
+        <div class="face">🌙😌</div>
+        <div class="cname">Luno</div>
+        <div class="cvibe">Mysterious reader of the star-tree.<br>Speaks in ≤ 6 words. Rarely wrong.</div>
+      </div>
+    </div>
+    <button id="start-btn">▶ Start — it's your first day!</button>
+    <p class="credits">Placeholder cast &amp; story for now — the REAL characters are whatever you tell the assistant. 💬<br>vibe-coded by Alati &amp; Hermes 🤖💜</p>
+  </section>
+
+  <!-- ===== Story screen ===== -->
+  <section id="story-screen" class="hidden">
+    <div class="bg-layer bg-gate" id="bg-a" style="opacity:1"></div>
+    <div class="bg-layer" id="bg-b"></div>
+
+    <div id="hearts">
+      <span class="heart-chip" id="heart-sunny">☀️ <span id="count-sunny">0</span> ❤️</span>
+      <span class="heart-chip" id="heart-luno">🌙 <span id="count-luno">0</span> ❤️</span>
+    </div>
+
+    <div id="stage">
+      <div id="portrait-zone">
+        <div id="portrait" class="off">
+          <div id="portrait-face">🙂</div>
+        </div>
+      </div>
+      <div id="choices" class="hidden"></div>
+      <div id="dialogue">
+        <div id="speaker" class="narration"></div>
+        <div id="text"></div>
+        <div id="advance-hint" class="hidden">▼ click / space</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Ending screen ===== -->
+  <section id="ending-screen" class="hidden">
+    <div id="ending-card">
+      <h2 id="ending-title"></h2>
+      <p id="ending-text"></p>
+      <p id="ending-stats"></p>
+      <button id="restart-btn">↺ Play again — try other choices!</button>
+    </div>
+    <p class="next-note">💬 Want a different ending, new characters, or chapter 2? Tell the assistant — this is YOUR game.</p>
+  </section>
+
+</div>
+<script src="game.js?v=1"></script>
+</body>
+</html>
