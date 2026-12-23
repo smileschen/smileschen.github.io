@@ -53,7 +53,10 @@ function buildHand(container, side) {
     const w = def.width / 2;
     const top = -def.len;
     // Tapered finger pointing up, with a rounded tip and one knuckle crease.
-    el('path', { d: `M${-w} 4 L${-w + 2} ${top + 16} Q0 ${top - 8} ${w - 2} ${top + 16} L${w} 4 Q0 12 ${-w} 4 Z` }, motion);
+    // The invisible hit path widens the touch target without changing the drawing.
+    const fingerD = `M${-w} 4 L${-w + 2} ${top + 16} Q0 ${top - 8} ${w - 2} ${top + 16} L${w} 4 Q0 12 ${-w} 4 Z`;
+    el('path', { class: 'finger-hit', d: fingerD }, motion);
+    el('path', { class: 'finger-body', d: fingerD }, motion);
     el('path', { class: 'crease', d: `M${-w * 0.55} ${top * 0.55} Q0 ${top * 0.55 + 5} ${w * 0.55} ${top * 0.55}` }, motion);
     outer.dataset.up = 'false';
     outer.dataset.finger = def.name;
