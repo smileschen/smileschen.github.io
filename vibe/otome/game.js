@@ -1,5 +1,5 @@
 /* ============================================================
-   ⚙️ ENGINE — "Crown of Starlight" otome-isekai game
+   ⚙️ ENGINE — "Crown of Starlight" otome visual novel
    vibe-coded by Alati & Hermes 🤖💜
 
    Reads STORY (story.js) + CAST + GIFTS, and Sound (sound.js).

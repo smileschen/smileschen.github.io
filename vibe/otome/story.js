@@ -1,5 +1,5 @@
 /* ============================================================
-   📖 STORY DATA — "Crown of Starlight" (an otome-isekai game)
+   📖 STORY DATA — "Crown of Starlight" (an otome visual novel — you are pulled INTO the game)
    vibe-coded by Alati & Hermes 🤖💜
 
    This file is ONLY the story. The engine (game.js) reads it.
@@ -44,9 +44,9 @@ const STORY = {
 
   // ================= CHAPTER 1 — shared intro + route pick =================
   chapter1: [
-    { bg: 'void', text: `You were three hours into a 200-hour save of "Crown of Starlight" — the otome game where a princess chooses between a prince, a knight, a mage… and something far worse.` },
-    { bg: 'void', text: `The screen flashed white. Your controller slipped from your hands.` },
-    { bg: 'academy', text: `You wake up somewhere impossible. A mirror across the room shows a face that is not yours — but it is yours now. A scholarship noble at the Royal Academy of Valois.` },
+    { bg: 'void', text: `You know how this story goes. You have poured 200 hours into "Crown of Starlight" — the otome game where a princess chooses between a prince, a knight, a mage… and something far worse.` },
+    { bg: 'void', text: `The screen flashed white. The controller slipped from your hands — and the world you were playing fell away around you.` },
+    { bg: 'academy', text: `You wake up somewhere impossible: the Royal Academy of Valois, straight out of the game. You know these halls, and you know your role here — a scholarship noble among heirs. You are still yourself, just… inside the story now.` },
     { bg: 'academy', who: 'pip', face: '😱', text: `"{name}! There you are! You've been asleep in the courtyard all night! …Please tell me you're okay?!"` },
     { bg: 'academy', text: `Pip. Your best friend. A scholarship commoner with more energy than sense. You know Pip. You've PLAYED Pip. You know the whole plot: the villainess Cordelia Ashford, her fiancé the prince, her brother the knight… and the Demon Lord who burns the world in the "true route."` },
     { bg: 'academy', text: `You know every secret. Every twist. Every ending. The question is — which one will YOU live?` },
@@ -58,7 +58,7 @@ const STORY = {
           reply: [ { bg: 'academy', who: 'pip', face: '🤨', text: `"…You ate the flowers earlier, {name}. Please never change."` } ] },
         { text: `"New game plus. I know all the secrets — and I'm playing for a NEW ending."`, points: 1,
           reply: [ { bg: 'academy', text: `A slow smile spreads across your face. Pip has no idea what that means. Yet.` } ] },
-        { text: `"I'm not dreaming. I'm LIVING. And I'll live it properly."`, points: 1,
+        { text: `"I'm not dreaming. I'm inside the story now — and I'm not watching from the outside anymore."`, points: 1,
           reply: [ { bg: 'academy', who: 'pip', face: '😊', text: `"That's the {name} I know!"` } ] },
       ],
     },
@@ -213,7 +213,7 @@ const STORY = {
       chapters: {
         2: [
           { bg: 'library', text: `Brother Lucan — court mage and oracle — summons you to the tower library. "You see things you shouldn't, {name}. You flinch at prophecies you've never heard. You are… not from here."` },
-          { bg: 'library', who: 'lucan', face: '🤔', text: `"Do not fear. I have studied the Demon Lord my whole life. I know what is coming. And I know you might be the only variable that matters."` },
+          { bg: 'library', who: 'lucan', face: '🤔', text: `"I have studied the Demon Lord my whole life. I know what is coming. And I know you were pulled through from outside — you know how this story ends, and that makes you the only variable that matters."` },
           {
             bg: 'library', prompt: `📿 Lucan knows too much. What do you do?`,
             choice: [
