@@ -333,10 +333,10 @@ const STORY = {
           { bg: 'classroom', text: `Arms Discipline & Combat Theory — the lecture hall smells of oiled wood and chalk dust. Caelen sits in his usual seat: straight back, hands on the desk, like a sword at rest. You sit beside him. He does not look pleased that you are here. He moves over exactly far enough for you to sit.` },
           { bg: 'classroom', quiz: 'caelen' },
           { bg: 'classroom', text: `After class, Caelen walks you to the door the way he walks everywhere: a half-step in front, angled between you and the corridor. "That," he says, clearly unsure of the word, "was not nothing."` },
-          // --- date: the café by the academy gate ---
-          { bg: 'cafe', text: `Tournament day begins with cake. Caelen knows a café near the academy gate — "tactical nourishment," he says, which is how he says "I wanted to see you."` },
-          { bg: 'cafe', who: 'caelen', face: '😐', text: `"…It is not a date." (He orders two plates. He has ordered two plates every time for a month.) "…It is strategic fuel."` },
-          { bg: 'cafe', text: `You let him say it his way. The cake is terrible. He eats his anyway, watching you instead — and you understand something the academy does not: Sir Caelen Ashford does not know the words for this. He knows the way there.` },
+          // --- date: the garden, away from the tournament ground ---
+          { bg: 'garden', text: `Tournament day begins with an afternoon off. Caelen finds you in the palace garden — the one place he visits without patrolling — and brings two cups of tea, which is how he says "I wanted to see you."` },
+          { bg: 'garden', who: 'caelen', face: '😐', text: `"…It is not a date." (He has brought two cups every time for a month.) "…It is reconnaissance."` },
+          { bg: 'garden', text: `You let him say it his way. The tea is terrible — he brews it with a soldier's precision and no chef's mercy. He drinks his anyway, watching you instead of the gate — and you understand something the academy does not: Sir Caelen Ashford does not know the words for this. He knows the way there.` },
           { bg: 'training', text: `The Grand Tournament. Sir Caelen Ashford competes for House Ashford's honor — while his sister Cordelia cheers loudly for the FAMILY, not for him.` },
           { bg: 'training', who: 'caelen', face: '😐', text: `"…The tournament is duty. Nothing more." (He glances at you, then away. "…Even duty can have a witness." )` },
           {
@@ -408,9 +408,9 @@ const STORY = {
           { bg: 'classroom', text: `Magic Theory & the Heavens — the seminar room under the observatory, where the orrery turns and Brother Lucan is, allegedly, "only auditing." He is not auditing. He is the reason the professor asked the question.` },
           { bg: 'classroom', quiz: 'lucan' },
           { bg: 'classroom', text: `After class, Lucan walks you to the window seat. "You noticed," he says — not a question — "that the professor asked you the hardest question. He does that when he suspects two people are answering as one."` },
-          // --- date: the garden, under the same sky ---
-          { bg: 'garden', text: `That night Lucan finds you in the garden — the one place at Valois that does not feel like a corridor. He does not announce the stars. He simply stands beside you, close enough that the warmth is a fact, and lets the sky do the talking.` },
-          { bg: 'garden', who: 'lucan', face: '🙂', text: `"Some prophecies are written in ink," he says at last, "and the best ones are written in people. I have been reading you for years, {name}. Tonight I would rather just… look up with you."` },
+          // --- date: the café by the academy gate ---
+          { bg: 'cafe', text: `That afternoon Lucan finds you at the café by the academy gate — the one place at Valois that does not feel like a corridor. He orders for both of you without asking ("tea, two sugars — the oracle can read fatigue like a chart"), and the noise of the room falls away until it is just the two of you over one small table.` },
+          { bg: 'cafe', who: 'lucan', face: '🙂', text: `"Some prophecies are written in ink," he says at last, wrapping his cup around the warmth, "and the best ones are written in people. I have been reading you for years, {name}. Today I would rather just… read beside you."` },
           { bg: 'library', text: `Brother Lucan — court mage and oracle — summons you to the tower library. "You see things you shouldn't, {name}. You flinch at prophecies you've never heard. The stars have been trying to tell me about you for years."` },
           { bg: 'library', who: 'lucan', face: '🤔', text: `"I have studied the Demon Lord my whole life. I know what is coming. And every prophecy I have ever read has a gap where you stand, {name}. You are the variable that changes everything."` },
           {
