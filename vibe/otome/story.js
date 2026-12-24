@@ -12,6 +12,8 @@
      {bg, text}                 -> narration
      {bg, who, face, text}      -> dialogue (who = a CAST key)
      {bg, prompt, choice:[...]} -> a choice point
+     {bg, quiz:'adrian'}        -> class quiz: ONE question from QUIZ, picked at random;
+                                    correct = that question's collectible + 1 trust
    A choice option:
      {text, hearts:{adrian:1}, reply:[beats]} -> Chapter 1: earn hearts (most hearts = your route)
      {text, points, reply:[beats]}         -> route chapters: trust (good/bad ending)
@@ -21,6 +23,8 @@
      {text, forceEnding:'bad'}              -> jumps straight to that ending (reply beats are skipped)
    A beat flag:
      secret:true -> shown only once all three main routes are cleared (the Demon Lord)
+   QUIZ / COLLECTIBLES / QUIZ_TITLES -> the class question pools + gallery collectibles
+   (a different prize per question — the engine picks one at random per playthrough)
    `{name}` in any text is replaced with the player's name.
    ============================================================ */
 
@@ -39,11 +43,111 @@ const GIFTS = {
   adrian: { emoji: '💍', name: "Adrian's Signet Ring",
             note: '"The court will talk. Wear it anyway."' },
   caelen: { emoji: '🛡️', name: 'The Ashford Oath-Medal',
-            note: '"My oath was always going to be you."' },
+            note: '"His oath was always going to be to you."' },
   lucan:  { emoji: '📿', name: 'A Blessed Silver Amulet',
             note: '"For the darkness we will face together."' },
   nox:    { emoji: '🥀', name: 'An Ever-Blooming Black Rose',
             note: '"It will not wilt. Neither will I."' },
+};
+
+// ================= CLASS QUIZZES — the "sit beside your love interest" mechanic =================
+// Each pool holds questions; the engine picks ONE at random per playthrough. A correct
+// answer earns that question's prize (a different collectible per question) plus +1 trust.
+// Wrong answers get a kind correction — no prize, no penalty. Edit freely, Alati.
+const QUIZ = {
+  adrian: [
+    { q: `Professor Vane turns from the blackboard. "The founding of Valois. According to the oldest charter — what was the First Crown forged from?" The hall goes quiet. Adrian's eyes find yours, steady, like he has read the footnote too.`,
+      options: [`"Iron — taken from a conquered king's sword."`, `"Gold — melted from the coins of a grateful city."`, `"A promise — spoken aloud, before any metal existed."`, `"Oak — from the first tree of the royal garden."`],
+      answer: 2, prize: 'adrian_quill',
+      yes: `"Correct." Professor Vane writes nothing down. Adrian does, somewhere behind his eyes.`,
+      no: `"It was a promise," Adrian says quietly, when the professor's back is turned. "Spoken before any metal existed. Not an embarrassing answer — the founding one."` },
+    { q: `"Diplomacy." Professor Vane uncaps a bottle of ink. "The Treaty of Three Crowns ended the hundred-year war. What did it actually seal — land, gold, or something else?"`,
+      options: [`"Land — borders drawn in ink and grief."`, `"Gold — reparations that bought a generation of peace."`, `"Marriages — two houses bound, one war ended."`, `"Something else: a promise each crown was afraid to keep aloud."`],
+      answer: 3, prize: 'adrian_treaty',
+      yes: `Professor Vane almost smiles. "Correct — the treaty sealed what the crowns would not name." Adrian's pen keeps moving: he is writing it down twice.`,
+      no: `"Marriages," Professor Vane says, not unkindly. "Plausible. Wrong. The treaty sealed a promise each crown feared to keep." Adrian writes it in your margin later, in silver pen.` },
+    { q: `Professor Vane writes one word on the board — TREASON — and asks the hall: "What does every crown fear most?"`,
+      options: [`"A rival crown."`, `"A broken promise."`, `"The people, remembering what they are."`, `"Silence — a crown no one applauds."`],
+      answer: 2, prize: 'adrian_seal',
+      yes: `"Correct." The word lands in the hall like a dropped gavel. Adrian looks at you the way one looks at a door opening.`,
+      no: `"The people, remembering what they are," Adrian says after class, quietly, like he is handing you something heavy. "Every crown forgets. That is the treason it fears."` },
+  ],
+  caelen: [
+    { q: `Instructor Bram slaps the training post and does not smile: "Combat theory. A longer reach wins the exchange — until what?"`,
+      options: [`"Until the reach is taken for granted."`, `"Until footing — not reach — decides it."`, `"It never does. Reach always wins."`, `"Until the taller fighter blinks."`],
+      answer: 1, prize: 'caelen_blade',
+      yes: `Instructor Bram grunts — his version of applause. Caelen's pen moves once, small and satisfied. You did not need the answer. You knew it in your feet.`,
+      no: `"Footing," Instructor Bram says, flatly. "Not reach." Caelen shows you with his hands afterward — and does not let you leave until your stance is right.` },
+    { q: `Instructor Bram holds up a rusted blade. "This blade failed its bearer. Why do knights re-forge, instead of replacing?"`,
+      options: [`"Because steel remembers — and so should the hand that holds it."`, `"Because replacement steel is cheaper."`, `"Because old steel is heavier, and heavier is better."`, `"Because instructors enjoy rust."`],
+      answer: 0, prize: 'caelen_sash',
+      yes: `"Steel remembers." Instructor Bram says it like a creed. Caelen does not look at you. His ears do.`,
+      no: `"Steel remembers — and so should the hand that holds it," Instructor Bram says. Caelen writes the line down. He underlines it twice.` },
+    { q: `"The first strike in any duel," Instructor Bram says, "is —"`,
+      options: [`"the feint."`, `"the footwork."`, `"the breath — whoever controls it, controls the duel."`, `"the insult — whoever gives it, controls the room."`],
+      answer: 2, prize: 'caelen_stone',
+      yes: `"The breath." Instructor Bram nods, once. Caelen exhales — like a sword being sheathed.`,
+      no: `"The breath," Instructor Bram says. "Whoever controls it, controls the duel." Caelen demonstrates on you, gently, until your breathing matches his.` },
+  ],
+  lucan: [
+    { q: `"The difference," the professor says, tapping the orrery, "between a prophecy and a pattern."`,
+      options: [`"A pattern is read. A prophecy is read aloud."`, `"A pattern repeats. A prophecy arrives."`, `"There is no difference — prophecy is slow astronomy."`, `"Prophecy is fiction that forgot its manners."`],
+      answer: 1, prize: 'lucan_chart',
+      yes: `"A pattern repeats," Lucan murmurs beside you — and for one moment you are answering as one person. The professor pretends not to notice. He notices.`,
+      no: `"A prophecy arrives," Lucan says quietly — not correcting you; completing you, the way he does. The professor writes it on the board. You both pretend not to share the smile.` },
+    { q: `"Binding theory," the professor says. "A circle of binding holds only when —"`,
+      options: [`"one voice is loud enough."`, `"the circle is drawn in silver."`, `"two voices agree."`, `"the strongest blood spills first."`],
+      answer: 2, prize: 'lucan_crystal',
+      yes: `"Two voices agree." Lucan's hand stills on the page. He looks at you like a door left unlocked, on purpose. "That is the binding," he says. "The one the ritual will need."`,
+      no: `"One voice is never enough," Lucan says. "Two, agreeing — that is the binding. The circle holds." He does not look at you. You think he might, later.` },
+    { q: `The professor points to a comet scratched into the observatory floor — unnamed, uncatalogued. "Why chart what has no name?"`,
+      options: [`"They would not. Uncharted things do not matter."`, `"Because the uncharted things are the ones that change everything."`, `"Because professors enjoy a mystery."`, `"So the sky does not notice you watching."`],
+      answer: 1, prize: 'lucan_lens',
+      yes: `"Because the uncharted things change everything." Lucan says it without looking up from the orrery — but his hand has found yours under the desk, once, briefly. He does not let go this time.`,
+      no: `"The uncharted things are the ones that change everything," Lucan says — and the professor, unreasonably, applauds alone. Lucan does not correct him. You both know who the answer was for.` },
+  ],
+  nox: [
+    { q: `The Hollow Parliament is in session. Two demon lords contest a border territory — one offers gold, the other fire. Every eye in the chamber turns to the mortal guest. What insight do you offer?`,
+      options: [`"Gold — it is the language both lords speak."`, `"Fire — strength decides what survives the border."`, `"Divide the loyalty, not the land: let both lords crown the same people."`, `"Wait for the Demon Lord. It is his throne."`],
+      answer: 2, prize: 'nox_seal',
+      yes: `"Divide the loyalty, not the land." The chamber does not applaud — demon lords do not applaud. But every eye in the Hollow Parliament changes shape. Nox does not look at you. He does not need to.`,
+      no: `"Gold buys peace until it runs out," Nox says later, walking you out. "Fire buys obedience until it burns. Loyalty — divided, shared — is the only thing that lasts." He says it to the window. You think he said it for you.` },
+    { q: `An elder rises with a petition: the mortal realms fear the Demon Lord. "Shall we give them more reason, my lord?" The chamber dims. A thousand years of waiting. You wait.`,
+      options: [`"Fear kept you safe for a thousand years. Keep it."`, `"No. Fear was the lie that emptied this throne — fill it with a name instead."`, `"Fear is a tool. Wield it."`, `"Abdicate, and fear no one."`],
+      answer: 1, prize: 'nox_candle',
+      yes: `"Fill it with a name instead." The chamber goes very still — the stillness of a thousand years remembering its name. Nox closes his eyes. When he opens them, he looks, for the first time in a very long time, like he is being seen.`,
+      no: `Nox does not answer the elder — but later, walking you out, he says, "Fear was the lie that emptied this throne." He walks the long way, slowly, like a man inside a sentence.` },
+    { q: `A young demon asks the question no one dares: "If the Demon Lord is not our monster — what is a throne for?"`,
+      options: [`"For punishment. That is what thrones are for."`, `"For whoever is strongest."`, `"For seating someone who has never been seated."`, `"Thrones are for stories, not people."`],
+      answer: 2, prize: 'nox_seat',
+      yes: `"For seating someone who has never been seated." The young demon blinks — no one has ever answered a question like that. The chamber remembers, all at once, that it is a parliament and not a tomb. Nox finally looks at you. Fully. For the first time.`,
+      no: `"For punishment," the elder says — and the chamber agrees, the way crowds do. Nox waits until the session ends, then, quietly: "They practiced that answer for a thousand years. You did not have to."` },
+  ],
+};
+
+// ================= COLLECTIBLES — the gallery's extra section =================
+// A different prize per question answered (Alati's design). Unlocked permanently,
+// across every run, in progress.collectibles.
+const COLLECTIBLES = {
+  adrian_quill: { emoji: '🖋️', name: 'A Gilded Quill',          subject: 'adrian', note: `Professor Vane's favorite — "write your own history," she said. She watched you do it.` },
+  adrian_treaty:{ emoji: '📜', name: 'The Founding Treaty',      subject: 'adrian', note: `The first promise, in ink. One margin note, in a prince's hand: "She was right."` },
+  adrian_seal:  { emoji: '🔏', name: 'The Inner Court Seal',     subject: 'adrian', note: `Black wax, pressed while the court watched. Adrian approved. The court did not.` },
+  caelen_blade: { emoji: '🗡️', name: 'The Sparring Blade',       subject: 'caelen', note: `Caelen's second blade — the first weapon he ever gave away. The notches are his. The grip is yours.` },
+  caelen_sash:  { emoji: '🎗️', name: 'The Tournament Sash',      subject: 'caelen', note: `Worn over the shoulder, not the house. "The house comes first," he says. The sash disagrees.` },
+  caelen_stone: { emoji: '🪨', name: 'The Training-Yard Stone',  subject: 'caelen', note: `The flat stone where you sat through combat theory. Two names carved beside it. His is finished. Yours is still becoming.` },
+  lucan_chart:  { emoji: '🌌', name: 'A Star Chart, Hand-Drawn', subject: 'lucan', note: `His map of the sky the night you arrived. One unnamed comet is circled twice. So, carefully, are you.` },
+  lucan_crystal:{ emoji: '🔮', name: 'A Charged Crystal',         subject: 'lucan', note: `It hums when you hold it. Lucan says it remembers the ritual. You think it remembers you.` },
+  lucan_lens:   { emoji: '🔭', name: "The Astronomer's Lens",     subject: 'lucan', note: `Lucan's spare lens — "for seeing further than is safe." He has stopped mentioning the safety part.` },
+  nox_candle:   { emoji: '🕯️', name: 'The Nightbloom Candle',    subject: 'nox',   note: `Unlit for a thousand years. You offered your insight; it burned. Nox noticed. He always notices.` },
+  nox_seal:     { emoji: '🖤', name: 'The Parliament Seal',       subject: 'nox',   note: `Black wax, the mark of the Hollow Throne. The lords bowed to it — and, carefully, to you.` },
+  nox_seat:     { emoji: '🪑', name: 'The Seat You Offered',      subject: 'nox',   note: `Not a thing you can keep. A thing the Hollow Throne remembers — and so does he.` },
+};
+
+const QUIZ_TITLES = {
+  adrian: '📖 Courtly History & Diplomacy',
+  caelen: '🗡️ Arms Discipline & Combat Theory',
+  lucan:  '🔮 Magic Theory & the Heavens',
+  nox:    '🖤 The Hollow Parliament',
 };
 
 const STORY = {
@@ -148,6 +252,14 @@ const STORY = {
       id: 'prince', label: "👑 The Prince", char: 'adrian', threshold: 5,
       chapters: {
         2: [
+          // --- class: Courtly History & Diplomacy (quiz lives in QUIZ.adrian) ---
+          { bg: 'classroom', text: `Courtly History & Diplomacy — the lecture hall where Prince Adrian is "optional" and very much not. Professor Vane teaches like a woman who has watched three crowns fall. You sit beside him. Half the hall pretends not to stare.` },
+          { bg: 'classroom', quiz: 'adrian' },
+          { bg: 'classroom', text: `The bell rings. Adrian gathers his books very slowly — which is how he says "that was wonderful" without saying it.` },
+          // --- date: the palace garden, the afternoon before the ball ---
+          { bg: 'garden', text: `The afternoon before the Royal Ball, Adrian finds you in the palace garden — where the roses climb the old wall and no one expects a prince to be alone.` },
+          { bg: 'garden', who: 'adrian', face: '🙂', text: `"A prince's life is a corridor of people," he says, falling into step beside you — the way he does everything, without asking. "Show me yours. A garden. A bakery with terrible cake. Whatever an ordinary afternoon looks like."` },
+          { bg: 'garden', text: `You give him the real one: the roses, the bench where you studied, the terrible cake from the bakery he insists on buying two of — "one for lady luck." For one afternoon the gilded cage forgets it has a door.` },
           { bg: 'ball', text: `The Royal Ball approaches. Whispers fill the hall: Prince Adrian will announce his engagement before the court — to Lady Cordelia Ashford.` },
           { bg: 'ball', who: 'cordelia', face: '😏', text: `"New pet, are we? Walk your pretty little self away from the prince, scholarship girl. He's MINE."` },
           {
@@ -176,6 +288,9 @@ const STORY = {
           { bg: 'ball', text: `Under the ballroom lights, Adrian looks at you — really looks — and forgets his lines for the first time in years.` },
         ],
         3: [
+          // --- a quiet morning before the crisis ---
+          { bg: 'garden', text: `Before the crisis, there is a morning that smells of roses and fresh bread. Adrian meets you in the garden — no title, no audience, just a prince carrying two cups of tea like a boy stealing sugar.` },
+          { bg: 'garden', who: 'adrian', face: '🙂', text: `"Whatever today demands," he says, handing you the tea, "remember this: I have seen how this story is supposed to go. I would prefer your version."` },
           { bg: 'throne', text: `Crisis. An assassination attempt on the prince — and the king demands a political marriage to seal the peace. The candidate? Cordelia Ashford.` },
           { bg: 'throne', who: 'adrian', face: '😰', text: `"{name}… they're forcing my hand. If I refuse, war. If I agree, I lose… everything that matters."` },
           {
@@ -214,6 +329,14 @@ const STORY = {
       id: 'knight', label: '🛡️ The Knight', char: 'caelen', threshold: 5,
       chapters: {
         2: [
+          // --- class: Arms Discipline & Combat Theory (quiz lives in QUIZ.caelen) ---
+          { bg: 'classroom', text: `Arms Discipline & Combat Theory — the lecture hall smells of oiled wood and chalk dust. Caelen sits in his usual seat: straight back, hands on the desk, like a sword at rest. You sit beside him. He does not look pleased that you are here. He moves over exactly far enough for you to sit.` },
+          { bg: 'classroom', quiz: 'caelen' },
+          { bg: 'classroom', text: `After class, Caelen walks you to the door the way he walks everywhere: a half-step in front, angled between you and the corridor. "That," he says, clearly unsure of the word, "was not nothing."` },
+          // --- date: the café by the academy gate ---
+          { bg: 'cafe', text: `Tournament day begins with cake. Caelen knows a café near the academy gate — "tactical nourishment," he says, which is how he says "I wanted to see you."` },
+          { bg: 'cafe', who: 'caelen', face: '😐', text: `"…It is not a date." (He orders two plates. He has ordered two plates every time for a month.) "…It is strategic fuel."` },
+          { bg: 'cafe', text: `You let him say it his way. The cake is terrible. He eats his anyway, watching you instead — and you understand something the academy does not: Sir Caelen Ashford does not know the words for this. He knows the way there.` },
           { bg: 'training', text: `The Grand Tournament. Sir Caelen Ashford competes for House Ashford's honor — while his sister Cordelia cheers loudly for the FAMILY, not for him.` },
           { bg: 'training', who: 'caelen', face: '😐', text: `"…The tournament is duty. Nothing more." (He glances at you, then away. "…Even duty can have a witness." )` },
           {
@@ -240,6 +363,9 @@ const STORY = {
           },
         ],
         3: [
+          // --- a date the festival interrupts ---
+          { bg: 'night', text: `The lantern festival begins in peace — a river of light down the academy courts. Caelen finds you at the edge of the crowd and, without a word, hands you a lantern. His hands are careful with it, like it could break. Like everything he has ever been promised could break.` },
+          { bg: 'night', who: 'caelen', face: '😳', text: `"The oath says I should protect House Ashford," he says, watching the lanterns rise. "It never said anything about wanting to stand in the light with someone."` },
           { bg: 'night', text: `Sirens. Cultists — remnants of the Demon Lord's old faith — attack the academy during the lantern festival. The Ashfords are targets.` },
           {
             bg: 'night', prompt: `🔥 Chaos. Where do you run?`,
@@ -278,6 +404,13 @@ const STORY = {
       id: 'mage', label: '📿 The Mage', char: 'lucan', threshold: 5,
       chapters: {
         2: [
+          // --- class: Magic Theory & the Heavens (quiz lives in QUIZ.lucan) ---
+          { bg: 'classroom', text: `Magic Theory & the Heavens — the seminar room under the observatory, where the orrery turns and Brother Lucan is, allegedly, "only auditing." He is not auditing. He is the reason the professor asked the question.` },
+          { bg: 'classroom', quiz: 'lucan' },
+          { bg: 'classroom', text: `After class, Lucan walks you to the window seat. "You noticed," he says — not a question — "that the professor asked you the hardest question. He does that when he suspects two people are answering as one."` },
+          // --- date: the garden, under the same sky ---
+          { bg: 'garden', text: `That night Lucan finds you in the garden — the one place at Valois that does not feel like a corridor. He does not announce the stars. He simply stands beside you, close enough that the warmth is a fact, and lets the sky do the talking.` },
+          { bg: 'garden', who: 'lucan', face: '🙂', text: `"Some prophecies are written in ink," he says at last, "and the best ones are written in people. I have been reading you for years, {name}. Tonight I would rather just… look up with you."` },
           { bg: 'library', text: `Brother Lucan — court mage and oracle — summons you to the tower library. "You see things you shouldn't, {name}. You flinch at prophecies you've never heard. The stars have been trying to tell me about you for years."` },
           { bg: 'library', who: 'lucan', face: '🤔', text: `"I have studied the Demon Lord my whole life. I know what is coming. And every prophecy I have ever read has a gap where you stand, {name}. You are the variable that changes everything."` },
           {
@@ -308,6 +441,8 @@ const STORY = {
           },
         ],
         3: [
+          // --- a quiet moment before the sky cracks ---
+          { bg: 'library', text: `Before the sky cracks, there is quiet: the tower library at dusk, Lucan teaching you one constellation too many, his shoulder a breath from yours, the page-light between you like a small held breath.` },
           { bg: 'shrine', text: `A cult moves to seize the ritual and summon a chained Demon Lord. Lucan and you race to the shrine beneath the academy as the sky cracks violet.` },
           {
             bg: 'shrine', prompt: `🌌 The ritual is beginning. What is your move?`,
@@ -362,6 +497,11 @@ const STORY = {
             ],
           },
           { bg: 'demonrealm', text: `And he tells you. The "Demon Lord" was never a monster — he was a guardian, scapegoated by a court that feared what it couldn't control. The world's fear was manufactured. The court lied.` },
+          // --- the court scene: the Hollow Parliament (quiz lives in QUIZ.nox) ---
+          { bg: 'court', text: `Nox takes you further — down a hall of black banners, past guards who do not look at you because they are looking through you. The parliament chamber opens like a held breath released: lords of ash and ember, a thousand years of argument, every eye turning.` },
+          { bg: 'court', text: `"You offered your story," Nox says quietly, for an audience that has not decided yet whether you exist. "Offer them something else."` },
+          { bg: 'court', quiz: 'nox' },
+          { bg: 'court', text: `The chamber does not applaud — demon lords do not applaud. But something shifts: the posture of a hall that has remembered it is a parliament, and not a tomb.` },
           {
             bg: 'demonrealm', prompt: `🖤 The truth is heavier than any lie.`,
             choice: [
@@ -373,6 +513,8 @@ const STORY = {
           },
         ],
         3: [
+          // --- a quiet night before the army comes ---
+          { bg: 'throne', text: `On the throne balcony, the night before the army comes, Nox is quiet in the way that costs him nothing to fake and everything to mean. "A thousand years," he says, watching the human lights across the void, "and no one has ever asked me to stay."` },
           { bg: 'night', text: `The human army marches on the Hollow Throne. They've come to end the Demon Lord — and they will burn everything, including you, to do it. Nox stands alone on his cracked throne.` },
           {
             bg: 'night', prompt: `⚔️ Two worlds hold their breath. Where do you stand?`,

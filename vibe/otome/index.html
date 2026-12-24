@@ -6,7 +6,7 @@
 <title>✨ Crown of Starlight ✨ — an otome visual novel</title>
 <meta name="description" content="Step into the Royal Academy of Valois. Choose a route, choose wisely, unlock the secret ending. An otome visual novel by Alati.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -42,7 +42,7 @@
     <button class="hub-card" data-hub="gallery">
       <span class="hub-icon">🎁</span>
       <span class="hub-name">Gallery</span>
-      <span class="hub-desc">Every good ending earns a gift from your love interest. Collect them all… if you dare the secret one.</span>
+      <span class="hub-desc">Good-ending gifts — plus a class collectible for every question you ace. Collect them all… if you dare the secret one.</span>
     </button>
     <button class="hub-card" data-hub="settings">
       <span class="hub-icon">⚙️</span>
@@ -125,9 +125,13 @@
 <div id="modal-gallery" class="modal hidden">
   <div class="modal-card">
     <button class="modal-close close-modal" data-close="modal-gallery" aria-label="Close">✕</button>
-    <h2>🎁 Gift Gallery</h2>
+    <h2>🎁 Gallery</h2>
+    <h3 class="gallery-section-title">💝 Good-Ending Gifts</h3>
     <p id="gallery-cleared" class="modal-sub"></p>
     <div id="gallery-grid" class="gallery-grid"></div>
+    <h3 class="gallery-section-title">🎓 Class Collectibles</h3>
+    <p id="gallery-collectibles-count" class="modal-sub"></p>
+    <div id="gallery-collectibles-grid" class="gallery-grid"></div>
     <p id="gallery-secret" class="gallery-secret hidden"></p>
   </div>
 </div>
@@ -164,8 +168,8 @@
 
 <div id="toast" class="toast hidden"></div>
 
-<script src="story.js?v=9"></script>
+<script src="story.js?v=10"></script>
 <script src="sound.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>

@@ -39,6 +39,10 @@ body {
 .bg-shrine    { background: radial-gradient(circle at 50% 0%, rgba(160,220,255,0.35) 0%, transparent 40%), linear-gradient(180deg, #16222a 0%, #3a6073 100%); }
 .bg-throne    { background: radial-gradient(circle at 50% 26%, rgba(246,211,101,0.35) 0%, transparent 42%), linear-gradient(180deg, #232526 0%, #414345 100%); }
 .bg-demonrealm{ background: radial-gradient(circle at 50% 85%, rgba(255,60,90,0.35) 0%, transparent 45%), linear-gradient(180deg, #0f0c1d 0%, #2f0743 60%, #41295a 100%); }
+.bg-cafe     { background: radial-gradient(circle at 50% 22%, rgba(255,196,110,0.5) 0%, transparent 46%), linear-gradient(180deg, #4a2c1a 0%, #6d4331 55%, #2a1a10 100%); }
+.bg-garden   { background: radial-gradient(circle at 72% 18%, rgba(255,244,180,0.75) 0%, transparent 34%), linear-gradient(180deg, #cdeac0 0%, #8fc79a 48%, #4e8a5e 100%); }
+.bg-classroom{ background: radial-gradient(circle at 50% 0%, rgba(255,236,170,0.4) 0%, transparent 40%), linear-gradient(180deg, #2e5443 0%, #4a7c59 52%, #a98467 100%); }
+.bg-court    { background: radial-gradient(circle at 50% 14%, rgba(255,150,90,0.28) 0%, transparent 44%), radial-gradient(circle at 18% 60%, rgba(120,60,180,0.25) 0%, transparent 38%), linear-gradient(180deg, #2b0a1a 0%, #4a1030 55%, #160410 100%); }
 
 /* ---------- starfield (hub) ---------- */
 #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
@@ -483,6 +487,8 @@ body {
 .gift-card p { margin: 0; font-size: 0.8rem; color: #d9c9f5; line-height: 1.45; }
 .gift-from { font-size: 0.72rem; color: #ffd98e; }
 .gallery-secret { margin: 16px 0 0; text-align: center; color: #e6b8ff; }
+.gallery-section-title { margin: 22px 0 6px; font-size: 1.02rem; letter-spacing: 0.04em; color: #ffd98e; }
+.gallery-section-title:first-of-type { margin-top: 4px; }
 
 /* settings */
 .setting-row {

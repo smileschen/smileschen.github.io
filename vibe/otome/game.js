@@ -30,7 +30,8 @@ function loadJSON(key, fallback) {
 }
 function saveJSON(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
 
-let progress = loadJSON(LS.progress, { cleared: { prince: false, knight: false, mage: false, demonlord: false }, gifts: {} });
+let progress = loadJSON(LS.progress, { cleared: { prince: false, knight: false, mage: false, demonlord: false }, gifts: {}, collectibles: {} });
+if (!progress.collectibles || typeof progress.collectibles !== 'object') progress.collectibles = {};
 let settings = loadJSON(LS.settings, { name: 'Elise', speed: 'normal', sfx: 50, music: false });
 let saves = loadJSON(LS.saves, {});
 
@@ -202,6 +203,8 @@ function renderBeat() {
   const beat = state.queue[state.cursor];
   if (!beat) { endChapter(); return; }
   if (beat.bg) setBg(beat.bg);
+
+  if (beat.quiz) { showQuizBeat(beat); return; }
 
   if (beat.choice) {
     hidePortrait();
@@ -502,6 +505,63 @@ function renderHub() {
   }
 }
 
+// ---------- class quiz + collectibles ----------
+// A quiz beat is { bg, quiz: 'adrian' }. The engine picks ONE question at random from
+// QUIZ[subject]; a correct answer earns that question's collectible (a different prize
+// per question — Alati's design) plus +1 trust. Wrong answers get a kind correction.
+let activeQuiz = null;
+
+function showQuizBeat(beat) {
+  const pool = (typeof QUIZ !== 'undefined' && QUIZ[beat.quiz]) || [];
+  if (!pool.length) { state.cursor++; renderBeat(); return; }
+  const q = pool[Math.floor(Math.random() * pool.length)];
+  activeQuiz = q;
+  state.awaitingChoice = true;
+  hidePortrait();
+  $('speaker').textContent = (typeof QUIZ_TITLES !== 'undefined' && QUIZ_TITLES[beat.quiz]) || '';
+  typeText(fmt(q.q), () => showQuizOptions(q));
+}
+
+function showQuizOptions(q) {
+  const box = $('choices');
+  box.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'choice-btn';
+    b.textContent = opt;
+    b.onclick = () => answerQuiz(i);
+    box.appendChild(b);
+  });
+  box.classList.remove('hidden');
+}
+
+function answerQuiz(idx) {
+  if (!state.awaitingChoice || !activeQuiz) return;
+  state.awaitingChoice = false;
+  const q = activeQuiz;
+  activeQuiz = null;
+  $('choices').innerHTML = '';
+  $('choices').classList.add('hidden');
+  Sound.play('choice');
+  const correct = idx === q.answer;
+  if (correct) {
+    addTrust(1);
+    awardCollectible(q.prize);
+    typeText(q.yes || '✨ Correct!', () => $('advance-hint').classList.remove('hidden'));
+  } else {
+    typeText(q.no || '❌ Not quite.', () => $('advance-hint').classList.remove('hidden'));
+  }
+}
+
+function awardCollectible(id) {
+  if (!id || progress.collectibles[id]) return;
+  progress.collectibles[id] = true;
+  saveJSON(LS.progress, progress);
+  const c = (typeof COLLECTIBLES !== 'undefined' && COLLECTIBLES[id]);
+  toast(c ? '🎓 Collectible earned: ' + c.emoji + ' ' + c.name : '🎓 Collectible earned!');
+  renderGallery();
+}
+
 // ---------- gallery ----------
 function renderGallery() {
   $('gallery-cleared').innerHTML = 'Cleared good endings: ' + ROUTE_ORDER.map((id) =>
@@ -519,6 +579,26 @@ function renderGallery() {
       : '<div class="gift-emoji">🔒</div><strong>???</strong><p>Reach the good ending of the ' + STORY.routes[routeId].label + ' route.</p>';
     grid.appendChild(card);
   });
+  // class collectibles section — a different prize per question answered
+  const cgrid = $('gallery-collectibles-grid');
+  if (cgrid) {
+    const ids = Object.keys(COLLECTIBLES);
+    const owned = ids.filter((id) => progress.collectibles[id]).length;
+    $('gallery-collectibles-count').textContent = owned + ' of ' + ids.length +
+      ' earned — a different prize for every question you answer correctly.';
+    cgrid.innerHTML = '';
+    ids.forEach((id) => {
+      const c = COLLECTIBLES[id];
+      const unlocked = !!progress.collectibles[id];
+      const card = document.createElement('div');
+      card.className = 'gift-card' + (unlocked ? '' : ' locked');
+      const from = (typeof QUIZ_TITLES !== 'undefined' && QUIZ_TITLES[c.subject]) || 'class';
+      card.innerHTML = unlocked
+        ? '<div class="gift-emoji">' + c.emoji + '</div><strong>' + c.name + '</strong><p>' + c.note + '</p><span class="gift-from">' + from + '</span>'
+        : '<div class="gift-emoji">🔒</div><strong>???</strong><p>Answer a question in ' + from + '.</p>';
+      cgrid.appendChild(card);
+    });
+  }
   const sec = $('gallery-secret');
   if (mainRoutesCleared()) {
     sec.classList.remove('hidden');
@@ -563,7 +643,7 @@ function wireSettings() {
   musicEl.addEventListener('change', () => { settings.music = musicEl.checked; Sound.music(musicEl.checked); saveJSON(LS.settings, settings); });
   $('set-reset').onclick = () => {
     if (!confirm('Reset ALL progress, gifts and cleared routes? (Saves are kept.)')) return;
-    progress = { cleared: { prince: false, knight: false, mage: false, demonlord: false }, gifts: {} };
+    progress = { cleared: { prince: false, knight: false, mage: false, demonlord: false }, gifts: {}, collectibles: {} };
     saveJSON(LS.progress, progress);
     hubSecretAnnounced = false;
     renderHub(); renderGallery();
