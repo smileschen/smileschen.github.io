@@ -339,7 +339,7 @@ const STORY = {
               text: `The ritual falters, and tragedy reclaims its shape. Lucan disappears into the archives — or something worse. The prophecy closes without you. (Try again — decode it WITH him.)`,
               gift: null },
       flee: { title: '💔 BAD END — "The Unopened Door"',
-              text: `You run — and the running is easy, and the ease of it is the ache you carry home: not fear of the darkness, but the weight of the chance you walked away from. Behind you the ritual falters; the darkness keeps what it kept. Lucan does not call after you. He only closes the book, gently, and lets the door shut — and you understand, too late, that it was never locked. The prophecy closes without you, and the door you did not open becomes a room you will walk into, in the quiet, for the rest of your life. (Try again — the door was always yours to open.)`,
+              text: `You run — and the running is easy, and the ease of it is the ache you carry home: not fear of the darkness, but the weight of the chance you walked away from. Behind you the ritual needs two voices to hold — yours joined to his — and without you Lucan cannot stop it. He needs you. You are the first light the darkness ever feared, and you are not there when it matters. The prophecy closes without you, and the door you did not open becomes a room you will walk into, in the quiet, for the rest of your life. (Try again — the ritual needed you. So did he.)`,
               gift: null },
     },
 
