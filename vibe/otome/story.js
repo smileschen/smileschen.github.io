@@ -41,13 +41,13 @@ const CAST = {
 
 const GIFTS = {
   adrian: { emoji: '💍', name: "Adrian's Signet Ring",
-            note: '"The court will talk. Wear it anyway."' },
+            note: 'The court will talk. Wear it anyway.' },
   caelen: { emoji: '🛡️', name: 'The Ashford Oath-Medal',
-            note: '"His oath was always going to be to you."' },
+            note: 'His oath was always going to be to {name}.' },
   lucan:  { emoji: '📿', name: 'A Blessed Silver Amulet',
-            note: '"For the darkness we will face together."' },
+            note: 'Lucan wears a matching one beneath his collar.' },
   nox:    { emoji: '🥀', name: 'An Ever-Blooming Black Rose',
-            note: '"It will not wilt. Neither will I."' },
+            note: "It doesn't wilt. Neither does he." },
 };
 
 // ================= CLASS QUIZZES — the "sit beside your love interest" mechanic =================
@@ -133,8 +133,8 @@ const COLLECTIBLES = {
   adrian_treaty:{ emoji: '📜', name: 'The Founding Treaty',      subject: 'adrian', note: `The first promise, in ink. One margin note, in a prince's hand: "She was right."` },
   adrian_seal:  { emoji: '🔏', name: 'The Inner Court Seal',     subject: 'adrian', note: `Black wax, pressed while the court watched. Adrian approved. The court did not.` },
   caelen_blade: { emoji: '🗡️', name: 'The Sparring Blade',       subject: 'caelen', note: `Caelen's second blade — the first weapon he ever gave away. The notches are his. The grip is yours.` },
-  caelen_sash:  { emoji: '🎗️', name: 'The Tournament Sash',      subject: 'caelen', note: `Worn over the shoulder, not the house. "The house comes first," he says. The sash disagrees.` },
-  caelen_stone: { emoji: '🪨', name: 'The Training-Yard Stone',  subject: 'caelen', note: `The flat stone where you sat through combat theory. Two names carved beside it. His is finished. Yours is still becoming.` },
+  caelen_sash:  { emoji: '🎗️', name: 'The Tournament Sash',      subject: 'caelen', note: `Caelen says the house comes first, but interestingly enough, "Caelen Ashford" is embroidered on the sash instead of "Ashford Caelen".` },
+  caelen_stone: { emoji: '🪨', name: 'A Piece of the Training-Yard Stone',  subject: 'caelen', note: `A chip off the flat stone where you sat through combat theory. Caelen's name is carved in it.` },
   lucan_chart:  { emoji: '🌌', name: 'A Star Chart, Hand-Drawn', subject: 'lucan', note: `His map of the sky the night you arrived. One unnamed comet is circled twice. So, carefully, are you.` },
   lucan_crystal:{ emoji: '🔮', name: 'A Charged Crystal',         subject: 'lucan', note: `It hums when you hold it. Lucan says it remembers the ritual. You think it remembers you.` },
   lucan_lens:   { emoji: '🔭', name: "The Astronomer's Lens",     subject: 'lucan', note: `Lucan's spare lens — "for seeing further than is safe." He has stopped mentioning the safety part.` },
@@ -146,7 +146,7 @@ const COLLECTIBLES = {
 const QUIZ_TITLES = {
   adrian: '📖 Courtly History & Diplomacy',
   caelen: '🗡️ Arms Discipline & Combat Theory',
-  lucan:  '🔮 Magic Theory & the Heavens',
+  lucan:  '🔮 Advanced Magic Theory',
   nox:    '🖤 The Hollow Parliament',
 };
 
@@ -155,7 +155,7 @@ const STORY = {
   // ================= CHAPTER 1 — meet the whole cast; your hearts choose your route =================
   chapter1: [
     // --- opening: first day at Valois ---
-    { bg: 'academy', text: `The Royal Academy of Valois — marble halls, stained glass, and a thousand whispering heirs. Today is your first day, {name}.` },
+    { bg: 'academy', text: `The Royal Academy of Valois — marble halls, stained glass, and a thousand whispering heirs. Today is {name}'s first day.` },
     { bg: 'academy', text: `You earned your place on a scholarship — a commoner's name among noble bloodlines. Every eye in the courtyard measures you. You keep your chin up and your eyes forward.` },
 
     // --- Pip: your anchor — a merchant's daughter, between commoner and noble ---
@@ -211,33 +211,33 @@ const STORY = {
     },
 
     // --- the corridor: meet Cordelia (the rival) ---
-    { bg: 'academy', who: 'cordelia', face: '😏', text: `"Well." Lady Cordelia Ashford blocks the corridor like she owns it — and between these halls, she basically does. "You're the scholarship girl. The one everyone's whispering about." (She looks you over, unhurried.) "I'm Cordelia. Try not to make this difficult."` },
+    { bg: 'academy', who: 'cordelia', face: '😏', text: `Well. *A woman with blonde hair in a long, swoopy ponytail blocks the halls like she owns them. She probably does.* "You're the scholarship girl. The one everyone's whispering about." *She peers at {name}, unhurried.* "I'm Cordelia, Cordelia Ashford. Try not to make this difficult."` },
     {
       bg: 'academy',
-      prompt: `🥀 The most popular girl at Valois has just marked you. How do you meet her?`,
+      prompt: ` The most popular girl at Valois has just confronted {name}. How does she respond?`,
       choice: [
-        { text: `"I'm not trying to be difficult. I'm just not trying to be impressed."`,
-          reply: [ { bg: 'academy', who: 'cordelia', face: '😲', text: `For one second the mask slips — surprise, then something like respect, then the mask again. "…Hmph. Cute."` } ] },
+        { text: `I'm not trying to be difficult. I simply have my own opinion.`,
+          reply: [ { bg: 'academy', who: 'cordelia', face: '😲', text: `*For one second she just stands there, her face showing her true emotions — surprise, admiration almost, then the mask again.* …Hmph. *She walks away, her entourage behind her.*` } ] },
         { text: `Curtsy perfectly. Give her nothing she can use.`,
-          reply: [ { bg: 'academy', text: `She studies you a long moment. "Good. Manners are the one thing you can't fake." She doesn't thank you. She doesn't have to.` } ] },
+          reply: [ { bg: 'academy', text: `Good. You wouldn't make it without manners.` } ] },
         { text: `Apologize for "taking up space."`,
-          reply: [ { bg: 'academy', who: 'cordelia', face: '😈', text: `"Wise girl," she purrs. "Remember your place."` } ] },
+          reply: [ { bg: 'academy', who: 'cordelia', face: '😈', text: `Smart. Hah! You were nothing to worry about after all.` } ] },
       ],
     },
 
     // --- [SECRET] the Demon Lord — appears only once all three gifts are earned ---
-    { bg: 'void', secret: true, text: `And then the shadows between the shelves deepen. The air goes cold and still, like the whole library is holding its breath. No one else notices. You do.` },
-    { bg: 'void', secret: true, who: 'nox', face: '😌', text: `"Three keys, and a fourth door," a voice says from everywhere and nowhere. "They told me to wait my turn. I find I'd rather be rude." (A shape resolves — dark as a wound, patient as stone.) "Hello, little star. I am Nox. And I have been waiting a very long time to meet you."` },
+    { bg: 'void', secret: true, text: `*The air goes cold. You shiver even though it's almost summer. You know what this is. The presence of a demon. But you can't remember who taught you that.*` },
+    { bg: 'void', secret: true, who: 'nox', face: '😌', text: `"Three keys, and a fourth door, *The voice says from everywhere and nowhere at once.* They told me to wait my turn. I find I'd rather be rude." *A human (he's not a human but he looks like one) appears out of dark mist. "Hello, princess. I am Nox. And I have been waiting a very long time to meet you."` },
     {
       bg: 'void', secret: true,
       prompt: `🖤 The Demon Lord knows your name. What do you say?`,
       choice: [
-        { text: `"You've waited a long time. Sit — tell me your story."`, hearts: { nox: 2 },
-          reply: [ { bg: 'void', who: 'nox', face: '😮', text: `"…No one has ever offered me a seat." The darkness around him eases, just slightly. "A thousand years — and you are my first guest."` } ] },
-        { text: `"Why me? Of all the doors, why did it have to be me?"`, hearts: { nox: 1 },
-          reply: [ { bg: 'void', who: 'nox', face: '🙂', text: `"Because you are the only one who never asked what I was," he says. "Before I was a monster. Remember that."` } ] },
+        { text: `You say you've waited a long time? Sit down and tell me what you've been through.*{name} pats the chair next to her.*`, hearts: { nox: 2 },
+          reply: [ { bg: 'void', who: 'nox', face: '😮', text: `It's been ages since I sat next to someone. My mother was the only one who never feared the Demon Lord.` } ] },
+        { text: `"Me? A princess? You're mistaken, sir. I'm just a commoner."`, hearts: { nox: 1 },
+          reply: [ { bg: 'void', who: 'nox', face: '🙂', text: `Just a commoner? Even that noble crown prince of yours could barely look me in the eye. You have the blood of eastern royalty, {name}. After all, no one else in the academy has pink hair.` } ] },
         { text: `Run.`, hearts: { nox: -1 },
-          reply: [ { bg: 'void', text: `You run. But the library is longer going out than coming in, and his patient voice finds you anyway: "…Runners are my favorite kind of story."` } ] },
+          reply: [ { bg: 'void', text: `You run. You run for your life, even though you know he won't hurt you.` } ] },
       ],
     },
 
@@ -404,8 +404,8 @@ const STORY = {
       id: 'mage', label: '📿 The Mage', char: 'lucan', threshold: 5,
       chapters: {
         2: [
-          // --- class: Magic Theory & the Heavens (quiz lives in QUIZ.lucan) ---
-          { bg: 'classroom', text: `Magic Theory & the Heavens — the seminar room under the observatory, where the orrery turns and Brother Lucan is, allegedly, "only auditing." He is not auditing. He is the reason the professor asked the question.` },
+          // --- class: Advanced Magic Theory (quiz lives in QUIZ.lucan) ---
+          { bg: 'classroom', text: `Advanced Magic Theory — the seminar room under the observatory, where the orrery turns and Brother Lucan is, allegedly, "only auditing." He is not auditing. He is the reason the professor asked the question.` },
           { bg: 'classroom', quiz: 'lucan' },
           { bg: 'classroom', text: `After class, Lucan walks you to the window seat. "You noticed," he says — not a question — "that the professor asked you the hardest question. He does that when he suspects two people are answering as one."` },
           // --- date: the café by the academy gate ---

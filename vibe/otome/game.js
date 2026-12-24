@@ -235,7 +235,7 @@ function showChoices(beat) {
     const locked = !!lockMsg;
     const b = document.createElement('button');
     b.className = 'choice-btn' + (locked ? ' locked' : '');
-    b.textContent = locked ? lockMsg : opt.text;
+    b.textContent = locked ? lockMsg : fmt(opt.text);
     if (locked) { b.disabled = true; }
     else { b.onclick = () => chooseOption(opt); }
     box.appendChild(b);
@@ -366,7 +366,7 @@ function showEnding(ending, good) {
     giftEl.classList.remove('hidden');
     $('gift-emoji').textContent = g.emoji;
     $('gift-name').textContent = g.name;
-    $('gift-note').textContent = g.note;
+    $('gift-note').textContent = fmt(g.note);
     $('btn-gallery').classList.remove('hidden');
   } else {
     giftEl.classList.add('hidden');
@@ -575,7 +575,7 @@ function renderGallery() {
     const card = document.createElement('div');
     card.className = 'gift-card' + (unlocked ? '' : ' locked');
     card.innerHTML = unlocked
-      ? '<div class="gift-emoji">' + g.emoji + '</div><strong>' + g.name + '</strong><p>' + g.note + '</p><span class="gift-from">from ' + STORY.routes[routeId].label + ' · good ending</span>'
+      ? '<div class="gift-emoji">' + g.emoji + '</div><strong>' + g.name + '</strong><p>' + fmt(g.note) + '</p><span class="gift-from">from ' + STORY.routes[routeId].label + ' · good ending</span>'
       : '<div class="gift-emoji">🔒</div><strong>???</strong><p>Reach the good ending of the ' + STORY.routes[routeId].label + ' route.</p>';
     grid.appendChild(card);
   });
@@ -594,7 +594,7 @@ function renderGallery() {
       card.className = 'gift-card' + (unlocked ? '' : ' locked');
       const from = (typeof QUIZ_TITLES !== 'undefined' && QUIZ_TITLES[c.subject]) || 'class';
       card.innerHTML = unlocked
-        ? '<div class="gift-emoji">' + c.emoji + '</div><strong>' + c.name + '</strong><p>' + c.note + '</p><span class="gift-from">' + from + '</span>'
+        ? '<div class="gift-emoji">' + c.emoji + '</div><strong>' + c.name + '</strong><p>' + fmt(c.note) + '</p><span class="gift-from">' + from + '</span>'
         : '<div class="gift-emoji">🔒</div><strong>???</strong><p>Answer a question in ' + from + '.</p>';
       cgrid.appendChild(card);
     });
