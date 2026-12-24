@@ -332,12 +332,14 @@ function computeEnding() {
   const good = state.trust >= r.threshold;
   showEnding(good ? r.good : r.bad, good);
 }
-// A choice can force a specific ending outright (e.g. fleeing = guaranteed bad end),
+// A choice can force a specific ending outright (e.g. fleeing = its own bad end),
 // bypassing the trust threshold. Reply beats on such an option are skipped.
 function forceEnding(kind) {
   const r = STORY.routes[state.route];
   if (!r) return;
-  showEnding(kind === 'good' ? r.good : r.bad, kind === 'good');
+  if (kind === 'good') { showEnding(r.good, true); return; }
+  if (kind === 'flee' && r.flee) { showEnding(r.flee, false); return; }
+  showEnding(r.bad, false);
 }
 
 function showEnding(ending, good) {
