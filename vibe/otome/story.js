@@ -16,6 +16,9 @@
      {text, hearts:{adrian:1}, reply:[beats]} -> Chapter 1: earn hearts (most hearts = your route)
      {text, points, reply:[beats]}         -> route chapters: trust (good/bad ending)
      {text, setRoute:'prince'}             -> jumps to that route (the tie-break uses this)
+     {text, flag:'decoded'}                 -> sets a story flag when chosen (state.flags)
+     {text, requiresFlag:'decoded', lockText} -> option stays locked until that flag is set
+     {text, forceEnding:'bad'}              -> jumps straight to that ending (reply beats are skipped)
    A beat flag:
      secret:true -> shown only once all three main routes are cleared (the Demon Lord)
    `{name}` in any text is replaced with the player's name.
@@ -283,16 +286,21 @@ const STORY = {
               { text: `Believe him — and offer to help.`, points: 2,
                 reply: [ { bg: 'library', who: 'lucan', face: '😊', text: `"Then let us begin. Time is shorter than the texts admit."` } ] },
               { text: `"You're insane. Leave me out of this."`, points: -2,
-                reply: [ { bg: 'library', who: 'lucan', face: '😔', text: `"…I hoped you would understand. Apparently not."` } ] },
+                reply: [
+                  { bg: 'library', who: 'lucan', face: '😔', text: `"…I hoped you would understand. Apparently not."` },
+                  { bg: 'library', text: `You make it three steps toward the door before his voice stops you — not loud, just certain: "The night you arrived at Valois. What were the stars doing?"` },
+                  { bg: 'library', text: `You remember before you can stop yourself: a comet no catalogue has ever named, burning in the south. A phrase you have never read, aloud in a dream — the variable arrives.` },
+                  { bg: 'library', who: 'lucan', face: '🤔', text: `"You see," he says softly, still watching the text, "that is what proof looks like. I cannot make you believe me, {name}. I only have to be right in front of you often enough."` },
+                ] },
               { text: `Ask him — carefully — what he knows about the forbidden truth.`, points: 1,
-                reply: [ { bg: 'library', text: `He goes very still. "…You've heard that phrase too. Oh, {name}. We are in deeper than I thought."` } ] },
+                reply: [ { bg: 'library', who: 'lucan', face: '🤔', text: `He goes very still — then studies you the way you study a text: for what it is hiding. "Careful questions," he says at last. "That is how people who already suspect begin. Very well — I will tell you what I dare."` } ] },
             ],
           },
           { bg: 'library', text: `He shows you a forbidden text: the Demon Lord Nox was not always a monster. And a ritual is coming — one that could summon him… or bind him… or break the world.` },
           {
             bg: 'library', prompt: `📖 The text is ancient and dangerous.`,
             choice: [
-              { text: `Help Lucan decode it, page by page.`, points: 2,
+              { text: `Help Lucan decode it, page by page.`, points: 2, flag: 'decoded',
                 reply: [ { bg: 'library', text: `Night after night, you decode it together. The line between teacher and partner disappears somewhere around midnight.` } ] },
               { text: `Keep your distance — this is bigger than both of you.`, points: -2,
                 reply: [ { bg: 'library', who: 'lucan', face: '😞', text: `"…Alone, then. As always."` } ] },
@@ -307,9 +315,9 @@ const STORY = {
               { text: `Help Lucan perform the counter-ritual.`, points: 2,
                 reply: [ { bg: 'shrine', text: `Your voices join his. The circle holds — barely. The cult's summoning collapses.` } ] },
               { text: `Use your understanding of the ritual to find its weak point.`, points: 2,
+                requiresFlag: 'decoded', lockText: '🔒 You declined to decode the text — its weak point is still a blank to you.',
                 reply: [ { bg: 'shrine', text: `The right words surface from memory. You shout the phrase that breaks the chain. Lucan stares at you like you're the prophecy.` } ] },
-              { text: `Run. This is beyond saving.`, points: -2,
-                reply: [ { bg: 'shrine', text: `You run. Behind you, the light gutters. Lucan does not call for you. That is somehow worse.` } ] },
+              { text: `Run. This is beyond saving.`, points: -2, forceEnding: 'bad' },
             ],
           },
           { bg: 'shrine', who: 'lucan', face: '🥺', text: `"I have spent my life studying the darkness," Lucan says softly. "You are the first light it has ever been afraid of."` },

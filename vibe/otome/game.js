@@ -39,6 +39,7 @@ const state = {
   screen: 'hub',
   route: null, chapter: 0, queue: [], cursor: 0, trust: 0,
   hearts: { adrian: 0, caelen: 0, lucan: 0, nox: 0 },
+  flags: {},
   typing: false, typeTimer: null, fullText: '', onTypeDone: null,
   awaitingChoice: false, bgKey: null,
 };
@@ -225,10 +226,13 @@ function showChoices(beat) {
   const box = $('choices');
   box.innerHTML = '';
   beat.choice.forEach((opt) => {
-    const locked = opt.requiresCleared && !mainRoutesCleared();
+    const lockMsg = (opt.requiresFlag && !state.flags[opt.requiresFlag])
+      ? (opt.lockText || '🔒 You do not know enough to do this — yet.')
+      : (opt.requiresCleared && !mainRoutesCleared() ? '🔒 ??? — the story hides this path… for now.' : null);
+    const locked = !!lockMsg;
     const b = document.createElement('button');
     b.className = 'choice-btn' + (locked ? ' locked' : '');
-    b.textContent = locked ? '🔒 ??? — the story hides this path… for now.' : opt.text;
+    b.textContent = locked ? lockMsg : opt.text;
     if (locked) { b.disabled = true; }
     else { b.onclick = () => chooseOption(opt); }
     box.appendChild(b);
@@ -242,6 +246,8 @@ function chooseOption(opt) {
   $('choices').classList.add('hidden');
   state.awaitingChoice = false;
   if (opt.hearts) Object.keys(opt.hearts).forEach((ch) => addHearts(ch, opt.hearts[ch]));
+  if (opt.flag) state.flags[opt.flag] = true;
+  if (opt.forceEnding) { forceEnding(opt.forceEnding); return; }
   if (opt.setRoute) { startRoute(opt.setRoute); return; }
   if (opt.points) addTrust(opt.points);
   if (opt.reply && opt.reply.length) state.queue.splice(state.cursor + 1, 0, ...opt.reply);
@@ -252,9 +258,11 @@ function chooseOption(opt) {
 // ---------- run / chapter flow ----------
 function startNewRun() {
   state.route = null; state.chapter = 1; state.trust = 0;
-  resetHearts();
+  resetHearts(); state.flags = {};
   state.queue = buildChapter1(); state.cursor = 0;
   state.bgKey = null;
+  state.awaitingChoice = false; clearInterval(state.typeTimer); state.typing = false;
+  $('choices').innerHTML = ''; $('choices').classList.add('hidden');
   showScreen('play');
   setBg('void');
   updateRouteTag(); updateTrustMeter(); updateHeartsMeter();
@@ -324,6 +332,13 @@ function computeEnding() {
   const good = state.trust >= r.threshold;
   showEnding(good ? r.good : r.bad, good);
 }
+// A choice can force a specific ending outright (e.g. fleeing = guaranteed bad end),
+// bypassing the trust threshold. Reply beats on such an option are skipped.
+function forceEnding(kind) {
+  const r = STORY.routes[state.route];
+  if (!r) return;
+  showEnding(kind === 'good' ? r.good : r.bad, kind === 'good');
+}
 
 function showEnding(ending, good) {
   const route = state.route;
@@ -370,7 +385,7 @@ function showEnding(ending, good) {
 
 function goHub() {
   state.route = null; state.chapter = 0; state.queue = []; state.cursor = 0; state.trust = 0;
-  resetHearts();
+  resetHearts(); state.flags = {};
   state.awaitingChoice = false;
   clearInterval(state.typeTimer); state.typing = false;
   $('choices').innerHTML = ''; $('choices').classList.add('hidden');
@@ -386,6 +401,7 @@ function snapshot() {
     route: state.route, chapter: state.chapter,
     queue: state.queue, cursor: state.cursor, trust: state.trust,
     hearts: Object.assign({}, state.hearts),
+    flags: Object.assign({}, state.flags),
     bg: state.bgKey, savedAt: Date.now(),
   };
 }
@@ -445,6 +461,7 @@ function loadFromSnapshot(s) {
   state.queue = s.queue || []; state.cursor = s.cursor || 0;
   state.trust = s.trust || 0;
   state.hearts = s.hearts ? Object.assign({}, s.hearts) : { adrian: 0, caelen: 0, lucan: 0, nox: 0 };
+  state.flags = s.flags ? Object.assign({}, s.flags) : {};
   state.bgKey = null;
   if (s.bg) setBg(s.bg);
   closeAllModals(); closeQuick();
