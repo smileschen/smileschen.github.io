@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Random list</title></head>
+<body>
+<section><p>10 Largest Countries by Population</p><ol><li>China</li><li>India</li><li>United States</li><li>Indonesia</li><li>Brazil</li><li>Pakistan</li><li>Bangladesh</li><li>Nigeria</li><li>Russia</li><li>Japan</li></ol><p><a href='http://en.wikipedia.org/wiki/List_of_countries_by_population'>source</a></p></section>
+<section hidden><p>Top 10 States by Population</p><ol><li>California</li><li>Texas</li><li>New York</li><li>Florida</li><li>Illinois</li><li>Pennsylvania</li><li>Ohio</li><li>Michigan</li><li>Georgia</li><li>North Carolina</li></ol><p><a href='http://en.wikipedia.org/wiki/List_of_U.S._states_and_territories_by_population'>source</a></p></section>
+<section hidden><p>Top 10 US Cities by Population</p><ol><li>New York</li><li>Los Angeles</li><li>Chicago</li><li>Houston</li><li>Phoenix</li><li>Philadelphia</li><li>San Antonio</li><li>San Diego</li><li>Dallas</li><li>San Jose</li></ol><p><a href='http://en.wikipedia.org/wiki/List_of_United_States_cities_by_population'>source</a></p></section>
+<section hidden><p>First 5 in the US Presidential Line of Succession</p><ol><li>Vice President</li><li>Speaker of the House</li><li>President pro tempore of the Senate</li><li>Secretary of State</li><li>Secretary of the Treasury</li></ol><p><a href='http://www.law.cornell.edu/uscode/3/19.html'>source</a></p></section>
+<section hidden><p>Top 10 All Time Box Office Movies (domestic gross)</p><ol><li>Avatar</li><li>Titanic</li><li>The Dark Knight</li><li>Star Wars</li><li>Shrek 2</li><li>ET</li><li>Star Wars: Episode 1</li><li>Pirates of the Caribbean: Dead Man's Chest</li><li>Spider-Man</li><li>Transformers: Revenge of the Fallen</li></ol><p><a href='http://boxofficemojo.com/alltime/domestic.htm'>source</a></p></section>
+<script>
+const lists = document.querySelectorAll("section");
+const chosen = Math.floor(Math.random() * lists.length);
+lists.forEach((list, i) => { list.hidden = i !== chosen; });
+</script>
+</body></html>
